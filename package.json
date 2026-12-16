@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run tests/data.test.ts tests/build.test.ts",
+    "test": "vitest run tests/data.test.ts tests/build.test.ts tests/forum.test.ts",
     "typecheck": "astro check",
     "dev": "astro dev",
     "build": "astro build",

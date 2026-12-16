@@ -10,8 +10,10 @@ interface Props {
   description?: string;
   /** Full-bleed pages (the map) drop the footer. */
   bare?: boolean;
+  /** Keep this page out of search engines (admin, thread pages before launch). */
+  noindex?: boolean;
 }
-const { title, description = SITE.description, bare = false } = Astro.props;
+const { title, description = SITE.description, bare = false, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonical = new URL(path, SITE.url).href;
@@ -26,6 +28,7 @@ const og = new URL('/og.jpg', SITE.url).href;
     <meta name="description" content={description} />
     <meta name="author" content={SITE.author} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#0B1426" />
     <meta property="og:type" content="website" />

@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostForm from '../../components/forum/PostForm.tsx';
+import ReportDialog from '../../components/forum/ReportDialog.tsx';
+import { forumDeps, forumState, isAdmin, turnstileSiteKey } from '../../lib/forum/env';
+import { TOPICS } from '../../lib/forum/topics';
+import { renderBody } from '../../lib/forum/text';
+import { when } from '../../lib/forum/format';
+import type { Post } from '../../lib/forum/store';
+
+export const prerender = false;
+
+const key = Astro.params.topic ?? '';
+const topic = TOPICS.get(key);
+const state = forumState(Astro.request);
+if (!topic || state === 'closed') {
+  return new Response(null, { status: 404, statusText: 'Not found' });
+}
+const deps = forumDeps();
+let posts: Post[] = [];
+let paused = false;
+let failed = !deps;
+if (deps) {
+  try {
+    [posts, paused] = await Promise.all([deps.store.listTopic(key), deps.store.getPaused()]);
+  } catch (e) {
+    failed = true;
+    console.error('forum thread failed', e instanceof Error ? e.message : e);
+  }
+}
+Astro.response.headers.set('Cache-Control', 'no-store');
+const admin = isAdmin(Astro.request);
+const ids = new Set(posts.map((p) => p.id));
+const who = (p: Post) => (p.is_author ? 'Ross Beatty' : p.name ?? 'Anonymous');
+---
+<Base title={`Discuss: ${topic.title}`} description={`Discussion thread: ${topic.title}. Post an objection, counterexample or reference; no account needed.`} noindex={state !== 'open' || posts.length === 0}>
+  <section class="band">
+    <div class="in narrow">
+      <p class="eyebrow"><a href="/discuss">Discuss</a>{state === 'preview' && ' · preview (only you can see this)'}</p>
+      <h1>{topic.title}</h1>
+      {topic.href && <p><a href={topic.href}>Read the {topic.group === 'term' ? 'glossary entry' : 'full entry'}, with its status and sources</a></p>}
+
+      {failed ? (
+        <p class="note" role="status">The forum is unavailable right now. Please try again later.</p>
+      ) : (
+        <>
+          <h2 class="sr-only">Posts</h2>
+          {posts.length === 0 && <p class="mute">No posts yet. Be the first: an objection or a counterexample is the most useful thing you can leave.</p>}
+          <ol class="thread">
+            {posts.map((p) => (
+              <li id={`p${p.id}`} class:list={['post', { author: p.is_author }]}>
+                <header>
+                  <span class="who">{who(p)}</span>
+                  {p.is_author && <span class="badge">Author</span>}
+                  <a class="num" href={`#p${p.id}`} aria-label={`Post ${p.id}, link`}>#{p.id}</a>
+                  <time datetime={p.created_at}>{when(p.created_at)}</time>
+                </header>
+                {p.reply_to && <p class="inreply">{ids.has(p.reply_to) ? <>Replying to <a href={`#p${p.reply_to}`}>#{p.reply_to}</a></> : <>Replying to a post that is no longer shown</>}</p>}
+                <div class="body prose" set:html={renderBody(p.body)} />
+                <footer>
+                  <button type="button" class="linkish" data-reply={p.id}>Reply</button>
+                  {!p.is_author && <button type="button" class="linkish" data-report={p.id}>Report</button>}
+                </footer>
+              </li>
+            ))}
+          </ol>
+          <div id="reply">
+            <PostForm client:load topic={key} siteKey={turnstileSiteKey()} canPostAsAuthor={admin} paused={paused} />
+          </div>
+          <ReportDialog client:idle siteKey={turnstileSiteKey()} />
+        </>
+      )}
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const r = t.closest<HTMLElement>('[data-reply]');
+    if (r) {
+      window.dispatchEvent(new CustomEvent('forum:reply', { detail: Number(r.dataset.reply) }));
+      document.getElementById('reply')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
+    const rep = t.closest<HTMLElement>('[data-report]');
+    if (rep) window.dispatchEvent(new CustomEvent('forum:report', { detail: Number(rep.dataset.report) }));
+  });
+</script>

@@ -43,3 +43,27 @@ All content is typed data in `src/data/`. Every claim, direction and agent readi
 ### Deploying on Railway
 
 Build command `npm run build`, start command `npm start`. Railway sets `PORT`; set `HOST=0.0.0.0`. If the custom domain targets port 8080, set `PORT=8080` on the service.
+
+### Forum (Phase 2)
+
+The forum lives under `/discuss/`. It is closed to the public until `PUBLIC_FORUM_OPEN=true`; until then only the admin (signed in at `/discuss/admin`) can see and use it.
+
+Set up once:
+
+1. Create a Supabase project. In SQL Editor, run `supabase/schema.sql`.
+2. Create a Cloudflare Turnstile widget for `cromorph.com` (Managed mode).
+3. In Railway → Variables, set:
+
+| Variable | Value |
+| --- | --- |
+| `SUPABASE_URL` | Project URL, e.g. `https://xxxx.supabase.co` |
+| `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) or legacy `service_role` key. Server only. |
+| `TURNSTILE_SECRET_KEY` | Turnstile secret key |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key |
+| `IP_HASH_SALT` | 32+ random characters (`openssl rand -hex 32`) |
+| `ADMIN_PASSWORD` | 16+ characters; sign in at `/discuss/admin` with any username |
+| `PUBLIC_FORUM_OPEN` | `true` to open the forum to everyone (redeploy) |
+
+Privacy: no accounts, no cookies, no IP addresses stored. A daily-salted HMAC of the IP is kept for 24 hours for rate limits and report de-duplication. Row Level Security is on for every table; the public role can only read visible posts.
+
+Local development: `FORUM_MEMORY=1 npm run dev` uses an in-memory store (admin password `dev-admin-password`).

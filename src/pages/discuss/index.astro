@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import { forumDeps, forumState } from '../../lib/forum/env';
+import { TOPIC_LIST, TOPICS } from '../../lib/forum/topics';
+import { onDay } from '../../lib/forum/format';
+import type { TopicActivity, Post } from '../../lib/forum/store';
+
+export const prerender = false;
+
+const state = forumState(Astro.request);
+const deps = state === 'closed' ? null : forumDeps();
+let activity = new Map<string, TopicActivity>();
+let recent: Post[] = [];
+let paused = false;
+let failed = false;
+if (deps) {
+  try {
+    [activity, recent, paused] = await Promise.all([deps.store.activity(), deps.store.recent(8), deps.store.getPaused()]);
+  } catch (e) {
+    failed = true;
+    console.error('forum index failed', e instanceof Error ? e.message : e);
+  }
+}
+Astro.response.headers.set('Cache-Control', 'no-store');
+const active = [...activity.entries()].filter(([k]) => TOPICS.has(k)).sort((a, b) => b[1].last.localeCompare(a[1].last));
+const research = TOPIC_LIST.filter((t) => t.group === 'research');
+const terms = TOPIC_LIST.filter((t) => t.group === 'term');
+const n = (k: string) => activity.get(k)?.count ?? 0;
+const label = (k: string) => { const c = n(k); return c ? ` · ${c} ${c === 1 ? 'post' : 'posts'}` : ''; };
+---
+<Base title="Discuss" description="An open discussion forum for the claims and questions on this site. No account needed." noindex={state !== 'open'}>
+  <section class="band">
+    <div class="in narrow prose">
+      <p class="eyebrow">Discuss{state === 'preview' && ' · preview (only you can see this)'}</p>
+      <h1>Discussion</h1>
+      {state === 'closed' ? (
+        <>
+          <p>An open forum is on its way: no account, no sign-in, one box and one button. Every claim, direction and glossary term will get its own thread.</p>
+          <p>Until then, the <a href="/research">Research</a> page lists each claim with its sources and the objections I already know of.</p>
+        </>
+      ) : !deps || failed ? (
+        <p class="note" role="status">The forum is unavailable right now. Please try again later.</p>
+      ) : (
+        <>
+          <p>Every claim, direction and glossary term has its own thread. Pick one and post: no account, no sign-in. Objections and counterexamples are the most useful thing you can leave.</p>
+          {paused && <p class="note" role="status">Posting is paused for now. Reading still works.</p>}
+          <p><a class="btn primary" href="/discuss/general">General discussion{label('general')}</a></p>
+
+          {recent.length > 0 && (
+            <>
+              <h2>Latest posts</h2>
+              <ul class="latest">
+                {recent.map((p) => (
+                  <li>
+                    <a href={`/discuss/${p.topic}#p${p.id}`}>{TOPICS.get(p.topic)?.title ?? p.topic}</a>
+                    <span class="mute small"> · {p.is_author ? 'Author' : p.name ?? 'Anonymous'} · {onDay(p.created_at)}</span>
+                    <span class="excerpt">{p.body.slice(0, 140)}{p.body.length > 140 ? '…' : ''}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {active.length > 0 && (
+            <>
+              <h2>Active threads</h2>
+              <ul>{active.map(([k, a]) => <li><a href={`/discuss/${k}`}>{TOPICS.get(k)!.title}</a> <span class="mute small">· {a.count} {a.count === 1 ? 'post' : 'posts'} · last {onDay(a.last)}</span></li>)}</ul>
+            </>
+          )}
+
+          <h2>Claims, directions and the lead question</h2>
+          <ul>{research.map((t) => <li><a href={`/discuss/${t.key}`}>{t.title}</a><span class="mute small">{label(t.key)}</span></li>)}</ul>
+
+          <details>
+            <summary>Glossary terms ({terms.length})</summary>
+            <ul>{terms.map((t) => <li><a href={`/discuss/${t.key}`}>{t.title}</a><span class="mute small">{label(t.key)}</span></li>)}</ul>
+          </details>
+
+          <h2>How it works</h2>
+          <ul>
+            <li>No accounts and no cookies. Give a name if you like, or post as Anonymous.</li>
+            <li>Your IP address is never stored. A salted hash of it is kept for 24 hours to limit spam, then deleted.</li>
+            <li>A Cloudflare Turnstile check stands in for a captcha. It sets no cookies.</li>
+            <li>Posts linking to sites outside a short list (arXiv, DOI, nLab, MathOverflow and similar) wait for review. Three reports hide a post until it is reviewed.</li>
+          </ul>
+        </>
+      )}
+    </div>
+  </section>
+</Base>

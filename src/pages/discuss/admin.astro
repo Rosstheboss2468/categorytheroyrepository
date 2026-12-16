@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import { ADMIN_CHALLENGE, forumDeps, forumOpen, isAdmin } from '../../lib/forum/env';
+import { TOPICS } from '../../lib/forum/topics';
+import { renderBody } from '../../lib/forum/text';
+import { when } from '../../lib/forum/format';
+import type { Post, Report } from '../../lib/forum/store';
+
+export const prerender = false;
+
+if (!isAdmin(Astro.request)) {
+  return new Response('Sign-in required.', { status: 401, headers: { ...ADMIN_CHALLENGE, 'Cache-Control': 'no-store' } });
+}
+Astro.response.headers.set('Cache-Control', 'no-store');
+const deps = forumDeps();
+let posts: Post[] = [];
+let reports: Report[] = [];
+let paused = false;
+let error = '';
+if (!deps) error = 'The forum is not configured: set SUPABASE_URL, SUPABASE_SECRET_KEY, IP_HASH_SALT (32+ characters) and TURNSTILE_SECRET_KEY.';
+else {
+  try {
+    await deps.store.purge(new Date(Date.now() - 24 * 3600 * 1000).toISOString());
+    [posts, paused] = await Promise.all([deps.store.listForAdmin(), deps.store.getPaused()]);
+    reports = await deps.store.reportsFor(posts.filter((p) => p.report_count > 0).map((p) => p.id));
+  } catch (e) {
+    error = `Could not reach the database: ${e instanceof Error ? e.message : String(e)}`;
+  }
+}
+const queue = posts.filter((p) => p.status === 'held' || p.status === 'hidden');
+const rest = posts.filter((p) => !queue.includes(p));
+const done = Astro.url.searchParams.get('done');
+const sections: [string, Post[]][] = [['Needs review', queue], ['Latest and reported', rest]];
+---
+<Base title="Forum admin" noindex>
+  <section class="band">
+    <div class="in narrow">
+      <p class="eyebrow">Forum admin</p>
+      <h1>Moderation</h1>
+      <p class="mute">Forum is <strong>{forumOpen() ? 'open to the public' : 'closed to the public (preview only)'}</strong>. Opening it is a Railway variable: <code>PUBLIC_FORUM_OPEN=true</code>.</p>
+      {done && <p class="ok" role="status">Done: {done}.</p>}
+      {error && <p class="err" role="alert">{error}</p>}
+      {deps && !error && (
+        <>
+          <form method="post" action="/discuss/api/admin" class="card pause">
+            <p style="margin:0"><strong>Posting is {paused ? 'paused' : 'on'}.</strong> {paused ? 'Nobody can post or report; reading still works.' : 'Pause stops all new posts and reports at once.'}</p>
+            <input type="hidden" name="action" value={paused ? 'resume' : 'pause'} />
+            <button class={`btn ${paused ? 'primary' : ''}`} type="submit">{paused ? 'Resume posting' : 'Pause posting'}</button>
+          </form>
+          <p><a href="/discuss/">Open the forum</a> (as admin you can post with an Author badge).</p>
+          {sections.map(([title, list]) => (
+            <>
+              <h2>{title} <span class="mute">({list.length})</span></h2>
+              {list.length === 0 && <p class="mute">Nothing here.</p>}
+              <ol class="thread admin">
+                {list.map((p) => (
+                  <li id={`p${p.id}`} class="post">
+                    <header>
+                      <span class={`state ${p.status}`}>{p.status}</span>
+                      <span class="who">{p.is_author ? 'Author' : p.name ?? 'Anonymous'}</span>
+                      <a class="num" href={`/discuss/${p.topic}#p${p.id}`}>#{p.id}</a>
+                      <span class="mute small">{TOPICS.get(p.topic)?.title ?? p.topic}</span>
+                      <time datetime={p.created_at}>{when(p.created_at)}</time>
+                    </header>
+                    {p.hold_reason && <p class="mute small">Held: {p.hold_reason}</p>}
+                    {p.report_count > 0 && (
+                      <p class="mute small">{p.report_count} report{p.report_count === 1 ? '' : 's'}{reports.filter((r) => r.post_id === p.id && r.reason).map((r) => <>; “{r.reason}”</>)}</p>
+                    )}
+                    <div class="body prose" set:html={renderBody(p.body)} />
+                    <footer class="actions">
+                      {(['approve', 'hide', 'remove', 'delete'] as const).filter((a) => !(a === 'approve' && p.status === 'visible')).map((a) => (
+                        <form method="post" action="/discuss/api/admin">
+                          <input type="hidden" name="action" value={a} />
+                          <input type="hidden" name="id" value={p.id} />
+                          <button class="btn small" type="submit" data-confirm={a === 'delete' ? 'Delete this post for good?' : undefined}>{a === 'approve' ? 'Approve' : a === 'hide' ? 'Hide' : a === 'remove' ? 'Remove' : 'Delete'}</button>
+                        </form>
+                      ))}
+                    </footer>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ))}
+        </>
+      )}
+    </div>
+  </section>
+</Base>
+<script>
+  document.addEventListener('submit', (e) => {
+    const b = (e as SubmitEvent).submitter as HTMLElement | null;
+    const msg = b?.dataset.confirm;
+    if (msg && !confirm(msg)) e.preventDefault();
+  });
+</script>

@@ -13,6 +13,8 @@ export default defineConfig({
   webServer: {
     command: `npm run build && HOST=127.0.0.1 PORT=${PORT} node ./dist/server/entry.mjs`,
     url: `http://127.0.0.1:${PORT}`,
+    // In-memory forum store with a fixed dev admin password; refused on Railway.
+    env: { FORUM_MEMORY: '1', ADMIN_PASSWORD: 'e2e-admin-password-123' },
     reuseExistingServer: false,
     timeout: 180_000,
   },
