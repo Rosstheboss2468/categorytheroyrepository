@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import Status from '../../components/Status.astro';
+import { GLOSSARY, LEVELS } from '../../data/glossary';
+import { TIER_LABEL } from '../../data/types';
+---
+<Base title="Learn" description="A glossary of 51 category theory terms for agent design, each with its own lesson: a diagram, an intuition, the formal definition and a self-test.">
+  <section class="band">
+    <div class="in">
+      <p class="eyebrow">Learn</p>
+      <h1>Glossary and classroom</h1>
+      <p class="lede">{GLOSSARY.length} terms in nine levels. Each term opens its own lesson with a diagram, an intuition and a self-test. The “In agent design” column is a reading of the maths, and carries its own status label.</p>
+      <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px"><a class="btn primary" href={`/learn/${GLOSSARY[0].slug}`}>Start the classroom</a><span id="progress" class="mute" style="align-self:center" aria-live="polite"></span></p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:28px 0 16px">
+        <div style="flex:1 1 260px"><label for="q" class="sr-only">Search the glossary</label><input id="q" type="search" placeholder="Search a term, e.g. trace, profunctor, Kleene" autocomplete="off" /></div>
+        <div class="filters" id="tiers" role="group" aria-label="Filter by reading priority">
+          <button type="button" data-t="" aria-pressed="true">All</button>
+          {Object.entries(TIER_LABEL).map(([k, v]) => <button type="button" data-t={k} aria-pressed="false">{v}</button>)}
+        </div>
+      </div>
+      <p id="count" class="mute" aria-live="polite" style="font-size:.9rem"></p>
+
+      {LEVELS.map((lv) => {
+        const terms = GLOSSARY.filter((t) => t.level === lv);
+        return (
+          <section class="lvl" style="margin-top:22px">
+            <h2 style="font-size:1.3rem;color:var(--gold)">{lv}</h2>
+            <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">
+              {terms.map((t) => (
+                <li class="term card" style="padding:14px 18px" id={t.slug} data-tier={t.tier} data-text={`${t.term} ${t.definition} ${t.agentReading} ${t.where}`.toLowerCase()}>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline">
+                    <a href={`/learn/${t.slug}`} style="font:italic 500 1.25rem var(--font-serif)">{t.term}</a>
+                    <span class={`tier ${t.tier}`}>{TIER_LABEL[t.tier]}</span>
+                    <span class="mute" style="font-size:.85rem;margin-left:auto">{t.where}</span>
+                  </div>
+                  <p style="margin:6px 0 4px">{t.definition}</p>
+                  <p class="mute" style="margin:0;font-size:.95rem"><b style="font-weight:600">In agent design:</b> {t.agentReading} <Status status={t.agentStatus} /></p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      <p id="none" class="mute" hidden>No match. Try a shorter word.</p>
+    </div>
+  </section>
+  <script>
+    const q = document.getElementById('q') as HTMLInputElement;
+    const tiers = document.getElementById('tiers')!;
+    const count = document.getElementById('count')!;
+    let tier = '';
+    const draw = () => {
+      const s = q.value.trim().toLowerCase();
+      let n = 0;
+      document.querySelectorAll<HTMLElement>('.term').forEach((el) => {
+        const ok = (!tier || el.dataset.tier === tier) && (!s || el.dataset.text!.includes(s));
+        el.hidden = !ok;
+        if (ok) n++;
+      });
+      document.querySelectorAll<HTMLElement>('section.lvl').forEach((sec) => (sec.hidden = !sec.querySelector('.term:not([hidden])')));
+      document.getElementById('none')!.hidden = n > 0;
+      count.textContent = `${n} term${n === 1 ? '' : 's'}`;
+      tiers.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === tier)));
+    };
+    q.addEventListener('input', draw);
+    tiers.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (b) { tier = b.dataset.t!; draw(); }
+    });
+    draw();
+    try {
+      const done = JSON.parse(localStorage.getItem('ct-classroom') || '[]');
+      if (done.length) document.getElementById('progress')!.textContent = `${done.length} of ${document.querySelectorAll('.term').length} learned`;
+    } catch {}
+  </script>
+</Base>

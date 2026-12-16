@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Library from '../components/Library.tsx';
+import { LIBRARY } from '../data/library';
+import { bibtex } from '../lib/refs';
+const bib = Object.fromEntries(LIBRARY.map((e) => [e.slug, bibtex(e)]));
+const arxiv = LIBRARY.filter((e) => e.arxiv).length;
+---
+<Base title="Library" description={`${LIBRARY.length} sources on co-design, resource theory, agent harnesses, polynomial functors, operads and feedback, with links and BibTeX.`}>
+  <section class="band">
+    <div class="in">
+      <p class="eyebrow">Library</p>
+      <h1>Sources</h1>
+      <p class="lede">{LIBRARY.length} sources: {arxiv} on arXiv and {LIBRARY.length - arxiv} elsewhere. Every entry links to the original; nothing by another author is re-hosted here. Each has a BibTeX button.</p>
+      <div style="margin-top:22px"><Library client:load bib={bib} /></div>
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .lgroup{margin-top:26px}
+  .lgroup h2{font-size:1.3rem;color:var(--gold)}.lgroup h2 small{font:600 .8rem var(--font-sans);color:var(--mute);margin-left:6px}
+  .lgroup ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .li{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--card);scroll-margin-top:90px}
+  .li:target{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .li b{font-weight:600}.li .by{color:var(--mute);font-size:.9rem}.li .nt{font-size:.85rem;color:var(--mute);font-style:italic}
+  .tg{display:inline-block;margin-left:8px;background:var(--gold);color:var(--on);border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:600;vertical-align:2px}
+  .lks{display:flex;gap:6px;flex-wrap:wrap}
+  .lk{font:600 .85rem var(--font-sans);min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer}
+  .lk:hover{border-color:var(--gold);color:var(--ink)}.lk:active{transform:scale(.97)}
+</style>

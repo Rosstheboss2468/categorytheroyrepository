@@ -1,0 +1,105 @@
+---
+import Base from '../../layouts/Base.astro';
+import Status from '../../components/Status.astro';
+import DiscussThis from '../../components/DiscussThis.astro';
+import { GLOSSARY } from '../../data/glossary';
+import { LESSONS } from '../../data/lessons';
+import { SV, diagramFor, kleeneDiagram } from '../../data/diagrams';
+import { TIER_LABEL } from '../../data/types';
+
+export function getStaticPaths() {
+  return GLOSSARY.map((t, i) => ({ params: { slug: t.slug }, props: { i } }));
+}
+const { i } = Astro.props as { i: number };
+const t = GLOSSARY[i];
+const lesson = LESSONS.find((l) => l.slug === t.slug)!;
+const raw = diagramFor(t.slug);
+const isKleene = raw === 'kleene';
+const svg = SV(isKleene ? kleeneDiagram(1) : raw).replace('<svg ', `<svg aria-labelledby="dtitle" `).replace('<defs>', `<title id="dtitle">Diagram: ${t.term}. ${lesson.intuition.replace(/[<>&"]/g, '')}</title><defs>`);
+const prev = GLOSSARY[i - 1];
+const next = GLOSSARY[i + 1];
+---
+<Base title={t.term} description={`${t.term}: ${t.definition}`}>
+  <article class="band">
+    <div class="in" style="max-width:1000px">
+      <p class="eyebrow"><a href="/learn" style="text-decoration:none">Learn</a> · {t.level} · lesson {i + 1} of {GLOSSARY.length}</p>
+      <h1 style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">{t.term} <span class={`tier ${t.tier}`} style="font-size:.8rem">{TIER_LABEL[t.tier]}</span></h1>
+
+      <figure class="viz" style="margin:18px 0 0">
+        <div id="diagram" set:html={svg} />
+        {isKleene && (
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 6px 4px">
+            <button class="btn primary" type="button" id="kstep">Next iteration</button>
+            <button class="btn" type="button" id="kreset">Reset</button>
+            <span id="kstate" class="mute sr-only" aria-live="polite"></span>
+          </div>
+        )}
+      </figure>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin-top:18px">
+        <div class="card" style="border-color:rgba(232,184,92,.45);background:rgba(232,184,92,.06)"><p class="eyebrow" style="color:var(--mute)">Think of it as</p><p style="margin:0;font:italic 500 1.2rem/1.4 var(--font-serif)">{lesson.intuition}</p></div>
+        <div class="card"><p class="eyebrow" style="color:var(--mute)">Formally</p><p style="margin:0">{t.definition}</p><p class="src" style="margin:8px 0 0">{t.where}</p></div>
+        <div class="card"><p class="eyebrow" style="color:var(--mute)">In agent design</p><p style="margin:0 0 8px">{t.agentReading}</p><Status status={t.agentStatus} /></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <p class="eyebrow" style="color:var(--mute)">Check yourself</p>
+        <p style="margin:0">{lesson.question}</p>
+        <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--gold);font-weight:600;min-height:32px">Show answer</summary><p style="margin:6px 0 0">{lesson.answer}</p></details>
+      </div>
+
+      <nav aria-label="Lessons" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:24px;align-items:center">
+        {prev ? <a class="btn" href={`/learn/${prev.slug}`} rel="prev">← {prev.term}</a> : <span />}
+        <button class="btn" type="button" id="learned" data-slug={t.slug} aria-pressed="false">Mark as learned</button>
+        {next ? <a class="btn" href={`/learn/${next.slug}`} rel="next">{next.term} →</a> : <a class="btn" href="/learn">Back to the glossary</a>}
+      </nav>
+      <p id="prog" class="mute" style="text-align:center;font-size:.9rem" aria-live="polite"></p>
+      <div style="margin-top:18px"><DiscussThis topic={`term-${t.slug}`} /></div>
+    </div>
+  </article>
+  <script>
+    import { SV, kleeneDiagram } from '../../data/diagrams';
+    const KEY = 'ct-classroom';
+    const total = 51;
+    const btn = document.getElementById('learned') as HTMLButtonElement;
+    const prog = document.getElementById('prog')!;
+    const load = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
+    const render = () => {
+      const done = new Set(load());
+      const on = done.has(btn.dataset.slug!);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? 'Learned ✓ (undo)' : 'Mark as learned';
+      prog.textContent = done.size ? `${done.size} of ${total} learned` : '';
+    };
+    btn.addEventListener('click', () => {
+      const done = new Set(load());
+      const s = btn.dataset.slug!;
+      done.has(s) ? done.delete(s) : done.add(s);
+      try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch {}
+      render();
+    });
+    render();
+    // Arrow keys move between lessons.
+    addEventListener('keydown', (e) => {
+      if (/INPUT|TEXTAREA/.test((document.activeElement as HTMLElement)?.tagName ?? '')) return;
+      const rel = e.key === 'ArrowRight' ? 'next' : e.key === 'ArrowLeft' ? 'prev' : '';
+      const a = rel && document.querySelector<HTMLAnchorElement>(`a[rel=${rel}]`);
+      if (a) location.href = a.href;
+    });
+    // Kleene step-through.
+    const step = document.getElementById('kstep');
+    if (step) {
+      let kn = 1;
+      const d = document.getElementById('diagram')!;
+      const state = document.getElementById('kstate')!;
+      const draw = () => {
+        d.innerHTML = SV(kleeneDiagram(kn));
+        const vals = [0];
+        for (let i = 1; i <= kn; i++) vals.push(2000 + 0.3 * vals[i - 1]);
+        state.textContent = `Iteration ${kn}: T = ${Math.round(vals[kn])} tokens; fixed point ≈ 2857.`;
+      };
+      step.addEventListener('click', () => { if (kn < 8) { kn++; draw(); } });
+      document.getElementById('kreset')!.addEventListener('click', () => { kn = 1; draw(); });
+    }
+  </script>
+</Base>

@@ -1,0 +1,6 @@
+---
+import { SITE } from '../config';
+interface Props { topic: string }
+const { topic } = Astro.props;
+---
+{SITE.forumOpen && <a class="btn" href={`/discuss/${topic}`}>Discuss this</a>}

@@ -1,0 +1,16 @@
+---
+import { resolveRef } from '../lib/refs';
+import { NO_SOURCE, type SourceRef } from '../data/types';
+interface Props { sources: SourceRef[] | typeof NO_SOURCE }
+const { sources } = Astro.props;
+const list = sources === NO_SOURCE ? [] : sources.map(resolveRef);
+---
+{sources === NO_SOURCE ? (
+  <p class="src">Sources: no source, my claim.</p>
+) : (
+  <ul class="src" style="margin:0;padding-left:1.1em">
+    {list.map((r) => (
+      <li>{r.href ? <a href={r.href}>{r.label}</a> : r.label}{r.loc ? `, ${r.loc}` : ''}</li>
+    ))}
+  </ul>
+)}

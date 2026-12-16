@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Status from '../components/Status.astro';
+import Tex from '../components/Tex.astro';
+import { LEAD_QUESTION, DIRECTIONS } from '../data/directions';
+import { CLAIMS } from '../data/claims';
+import { GLOSSARY } from '../data/glossary';
+import { LIBRARY } from '../data/library';
+import { OWN_PAPERS, isPublic } from '../data/papers';
+import { SITE } from '../config';
+const paper = OWN_PAPERS.find((p) => p.slug === 'sound-by-construction');
+const paperLive = paper && isPublic(paper) && paper.file;
+---
+<Base>
+  <section class="band">
+    <div class="in">
+      <p class="eyebrow">A research direction · {SITE.author}</p>
+      <h1 style="max-width:18ch">Category theory as the <em>design language</em> for agent harnesses</h1>
+      <p class="lede" style="font-size:1.2rem;max-width:62ch">
+        I am trying to treat the system around a language model (its tools, validators, loops and budgets) as a composite of design problems, polynomial interfaces and traced feedback, so that a harness can be sized, compared and checked before it runs. The tools are Censi's monotone co-design, Fong and Spivak's Seven Sketches, and polynomial functors; much of the agent side is my own claim and is labelled as such.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px">
+        <a class="btn primary" href="/map">Explore the map</a>
+        {paperLive && <a class="btn" href={`/papers/${paper!.file}`}>Read the paper</a>}
+        {SITE.forumOpen ? <a class="btn" href="/discuss">Join the discussion</a> : <a class="btn" href="/research">Read the claims</a>}
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="in">
+      <article class="card" style="padding:clamp(22px,4vw,40px);box-shadow:inset 0 3px 0 var(--st-open)">
+        <p class="eyebrow" style="color:var(--st-open)">The lead open question</p>
+        <h2 style="max-width:26ch"><a href={`/research/${LEAD_QUESTION.slug}`} style="text-decoration:none">{LEAD_QUESTION.title}</a></h2>
+        <p style="margin:0 0 14px"><Status status={LEAD_QUESTION.status} /></p>
+        <div class="prose"><p>{LEAD_QUESTION.body}</p></div>
+        <p class="mute" style="margin:0 0 6px;font-size:.95rem">Why Scott continuity matters, in one example:</p>
+        <div style="overflow-x:auto" tabindex="0" role="region" aria-label="Formula"><Tex display expr={String.raw`h(u) = \begin{cases} \tfrac{1+u}{2} & u < 1 \\ 2 & u \ge 1 \end{cases} \qquad 0,\ \tfrac12,\ \tfrac34,\ \dots \to 1 \ne 2 = \operatorname{lfp} h`} /></div>
+        <p class="src">h is monotone on [0, ∞] but not Scott continuous: Kleene iteration from 0 tends to 1, yet h(1) = 2, and the least fixed point is 2.</p>
+        <a class="btn" href={`/research/${LEAD_QUESTION.slug}`}>Read the question in full</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="in">
+      <h2>What is here</h2>
+      <div class="grid-cards" style="margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))">
+        <a class="card" href="/research" style="text-decoration:none"><h3>Research</h3><p class="mute" style="margin:0">{DIRECTIONS.length} directions and {CLAIMS.length} claims, each with a status, sources and the objections I know of.</p></a>
+        <a class="card" href="/map" style="text-decoration:none"><h3>Map</h3><p class="mute" style="margin:0">How co-design, resource theory, harnesses, Poly and feedback connect, as one interactive mind map.</p></a>
+        <a class="card" href="/learn" style="text-decoration:none"><h3>Learn</h3><p class="mute" style="margin:0">{GLOSSARY.length} terms, each with a diagram, an intuition, the formal definition and a self-test.</p></a>
+        <a class="card" href="/library" style="text-decoration:none"><h3>Library</h3><p class="mute" style="margin:0">{LIBRARY.length} sources with links and BibTeX.</p></a>
+      </div>
+      <h3 style="margin-top:32px">How to read the labels</h3>
+      <p style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0">
+        <span><Status status="established" /> in the literature, cited</span>
+        <span><Status status="claim" /> mine, unreviewed</span>
+        <span><Status status="open" /> a question I cannot answer</span>
+        <span><Status status="analogy" /> suggestive, no theorem</span>
+      </p>
+    </div>
+  </section>
+</Base>

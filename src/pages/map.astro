@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import MindMap from '../components/MindMap.tsx';
+import { BRANCHES, NODES, CROSS_LINKS } from '../data/map';
+import type { BranchKey } from '../data/types';
+const keys = Object.keys(BRANCHES) as BranchKey[];
+---
+<Base title="Map" description="An interactive mind map of category theory for agent design: Seven Sketches, co-design, resource theory, agent harnesses, Poly and operads, loops and consistency, and my claims." bare>
+  <section class="mapsec">
+    <div class="head">
+      <div>
+        <h1 style="font-size:clamp(1.6rem,2.6vw,2.2rem);margin:0">The map</h1>
+        <p class="lede" style="font-size:.95rem">Seven threads around one question. Filled nodes are the place to start; dashed gold lines join results that share maths. Select a node to read why it matters here.</p>
+      </div>
+    </div>
+    <div class="desk"><MindMap client:load /></div>
+
+    <details class="listview" id="list">
+      <summary>List view (text version of the map)</summary>
+      {keys.map((k) => (
+        <section style={`--bc:var(${BRANCHES[k].colorVar})`}>
+          <h2>{BRANCHES[k].name}</h2>
+          <ul>
+            {NODES.filter((n) => n.branch === k).map((n) => {
+              const links = CROSS_LINKS.filter((x) => x.from === n.id || x.to === n.id).map((x) => NODES.find((m) => m.id === (x.from === n.id ? x.to : x.from))!.label + (x.label ? ` (${x.label})` : ''));
+              return (
+                <li id={`node-${n.id}`}>
+                  <p class="t">{n.url ? <a href={n.url}>{n.title}</a> : <a href={`/research/${n.claim}`}>{n.title}</a>}{n.start && <span class="start">Start here</span>}{n.claim && <span class="status claim" style="margin-left:6px">Claim</span>}</p>
+                  <p>{n.why}</p>
+                  {n.openQuestion && <p class="mute"><b>Open question:</b> {n.openQuestion}</p>}
+                  {links.length > 0 && <p class="mute"><b>Connected to:</b> {links.join(' · ')}</p>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </details>
+  </section>
+  <script>
+    // Below 760 px the list is the map: open it and keep it open.
+    const d = document.getElementById('list') as HTMLDetailsElement;
+    const mq = matchMedia('(max-width: 759px)');
+    const sync = () => { if (mq.matches) d.open = true; };
+    mq.addEventListener('change', sync);
+    sync();
+  </script>
+</Base>
+<style is:global>
+  .mapsec{min-height:calc(100svh - 64px);display:flex;flex-direction:column;padding:18px max(3vw,16px) 24px}
+  .mapsec .head{margin-bottom:12px}
+  .desk{flex:1;display:flex;flex-direction:column;min-height:0}
+  .mapgrid{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+  .mapwrap{position:relative;flex:1;height:calc(100svh - 200px);min-height:560px;border-radius:28px;background:var(--card);border:1px solid var(--line);padding-bottom:66px;overflow:hidden}
+  .mapwrap svg{display:block;width:100%;height:100%;min-height:520px}
+  @media(min-width:1100px){.mapwrap{padding-right:360px}}
+  .mapgrid:fullscreen{background:var(--bg);padding:16px}
+  .fs{position:absolute;left:14px;top:14px;z-index:2;font:600 .875rem var(--font-sans);min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(11,20,38,.7);color:var(--ink);cursor:pointer;backdrop-filter:blur(10px)}
+  .fs:active{transform:scale(.97)}
+  .n{cursor:pointer}
+  .n>g{transition:transform .35s var(--settle);transform-box:fill-box;transform-origin:center}
+  .n:hover>g,.n.on>g{transform:scale(1.08)}
+  .n:active>g{transform:scale(1.02);transition-duration:.1s}
+  .n:focus{outline:none}.n:focus-visible rect{stroke:var(--gold);stroke-width:3.5}
+  .mapwrap svg text{font:500 16px var(--font-sans);pointer-events:none}
+  .mapwrap svg .bt{font:italic 500 22px var(--font-serif)}
+  .panel{position:absolute;right:16px;top:16px;width:min(340px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border-radius:24px;padding:22px;background:rgba(11,20,38,.78);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--line);box-shadow:inset 0 3px 0 var(--pc,#E8B85C),0 24px 60px rgba(0,0,0,.38)}
+  @media(max-width:1099px){.panel{position:static;width:auto;margin-top:12px;max-height:none}}
+  .panel .k{font-size:.8125rem;color:var(--pc);margin:0 0 6px;font-weight:600}
+  .panel h3{font:500 1.45rem/1.15 var(--font-serif);letter-spacing:-.01em}
+  .panel p{margin:.2em 0 .8em}
+  .panel b{display:block;font-size:.8125rem;color:var(--mute);font-weight:600;margin-top:10px}
+  .panel .more{display:flex;gap:14px;flex-wrap:wrap;font-weight:600}
+  .start{display:inline-block;margin-left:8px;background:var(--gold);color:var(--on);border-radius:999px;padding:2px 9px;font-size:.75rem;font-weight:600}
+  .linkish{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
+  .legend{position:absolute;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:6px}
+  .legend button{font:600 .8125rem var(--font-sans);border:0;border-radius:999px;padding:8px 13px;min-height:40px;color:var(--on);cursor:pointer;transition:transform .1s ease-out}
+  .legend button:active{transform:scale(.96)}
+  .legend button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+  .legend button.all{background:var(--ink);color:var(--bg)}
+  .listview{margin-top:18px}
+  .listview summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+  .listview h2{font-size:1.3rem;color:var(--bc);margin-top:22px}
+  .listview ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+  .listview li{border:1px solid var(--line);border-left:4px solid var(--bc);border-radius:16px;padding:12px 16px;background:var(--card)}
+  .listview li p{margin:0 0 6px}.listview .t{font:500 1.1rem var(--font-serif)}
+  @media(max-width:759px){.desk{display:none}.listview summary{pointer-events:none}.listview summary::marker{content:''}}
+</style>

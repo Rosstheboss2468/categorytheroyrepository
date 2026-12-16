@@ -19,3 +19,27 @@ Model a business as a monotone co-design diagram (Censi; Fong & Spivak). Then ev
 - Beatty (2026), *Sound by Construction: Interval Co-Design Semantics, Typed Holes and Loud Failure for Compiled Agent Harnesses*. Draft; source in the second brain.
 - Censi, *A Mathematical Theory of Co-Design*, [arXiv:1512.08055](https://arxiv.org/abs/1512.08055)
 - Fong & Spivak, *Seven Sketches in Compositionality*, [arXiv:1803.05316](https://arxiv.org/abs/1803.05316)
+
+## Website (cromorph.com)
+
+Source for https://cromorph.com. Astro with React islands, Tailwind and KaTeX; served by the Astro Node adapter.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Local dev server |
+| `npm run build` | Build to `dist/` |
+| `npm start` | Serve the build (`HOST`, `PORT` from the environment) |
+| `npm test` | Data and build audits (run after `npm run build` for the build audit) |
+| `npm run e2e` | Playwright tests at 390 px and 1440 px |
+| `npm run typecheck` | `astro check` |
+| `node scripts/check-external-links.mjs` | Checks every external link (needs network) |
+
+### Content
+
+All content is typed data in `src/data/`. Every claim, direction and agent reading carries one status: Established, Claim, Open or Analogy. Only PDFs written by the site's author go in `public/papers/`; everything else is a link.
+
+### Deploying on Railway
+
+Build command `npm run build`, start command `npm start`. Railway sets `PORT`; set `HOST=0.0.0.0`. If the custom domain targets port 8080, set `PORT=8080` on the service.

@@ -1,0 +1,6 @@
+---
+import { STATUS_LABEL, STATUS_MEANING, type Status } from '../data/types';
+interface Props { status: Status; plain?: boolean }
+const { status, plain = false } = Astro.props;
+---
+{plain ? <span class={`status ${status}`} title={STATUS_MEANING[status]}>{STATUS_LABEL[status]}</span> : <a class={`status ${status}`} href={`/about#status-${status}`} title={STATUS_MEANING[status]} style="text-decoration:none">{STATUS_LABEL[status]}</a>}

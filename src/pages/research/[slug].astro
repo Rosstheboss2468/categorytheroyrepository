@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import Status from '../../components/Status.astro';
+import Sources from '../../components/Sources.astro';
+import DiscussThis from '../../components/DiscussThis.astro';
+import Tex from '../../components/Tex.astro';
+import { LEAD_QUESTION, DIRECTIONS } from '../../data/directions';
+import { CLAIMS } from '../../data/claims';
+import { NODES, BRANCHES } from '../../data/map';
+import type { SourceRef, Status as S } from '../../data/types';
+import { NO_SOURCE } from '../../data/types';
+
+type Item = { kind: 'lead' | 'direction' | 'claim'; slug: string; title: string; status: S; body: string; openQuestion?: string; sources: SourceRef[] | typeof NO_SOURCE; objections: string[]; nodes: string[]; eyebrow: string };
+
+export function getStaticPaths() {
+  const lead: Item = { kind: 'lead', slug: LEAD_QUESTION.slug, title: LEAD_QUESTION.title, status: LEAD_QUESTION.status, body: LEAD_QUESTION.body, sources: [{ lib: '1609.03103', loc: '§II' }, { lib: '1803.05316', loc: '§4.5.2' }, { lib: '1512.08055', loc: 'Def. 8' }, { lib: 'jsv-1996' }], objections: ['The conjecture needs a precise category: which objects (dcpos, pointed or not) and which morphisms (DPs as Scott-continuous maps into antichains, or their feasibility relations). Huang & Zardini (Remark 2) show these choices matter.'], nodes: ['c15', 'ss4', 'jsv'], eyebrow: 'Lead question' };
+  const ds: Item[] = DIRECTIONS.map((d) => ({ kind: 'direction', slug: d.slug, title: d.title, status: d.status, body: d.summary, openQuestion: d.openQuestion, sources: d.sources, objections: d.objections, nodes: d.nodes, eyebrow: `Direction ${d.letter} · ${BRANCHES[d.branch].name}` }));
+  const cs: Item[] = CLAIMS.map((c) => ({ kind: 'claim', slug: c.slug, title: c.title, status: c.status, body: c.statement, openQuestion: c.openQuestion, sources: c.sources, objections: c.objections, nodes: c.nodes, eyebrow: 'Claim' }));
+  return [lead, ...ds, ...cs].map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+const { item } = Astro.props as { item: Item };
+const related = item.nodes.map((id) => NODES.find((n) => n.id === id)!).filter(Boolean);
+const desc = `${item.eyebrow}. Status: ${item.status}. ${item.body.slice(0, 150)}…`;
+---
+<Base title={item.title} description={desc}>
+  <article class="band">
+    <div class="in narrow">
+      <p class="eyebrow"><a href="/research" style="text-decoration:none">Research</a> · {item.eyebrow}</p>
+      <h1>{item.title}</h1>
+      <p><Status status={item.status} /></p>
+      <div class="prose" style="font-size:1.08rem"><p>{item.body}</p></div>
+      {item.kind === 'lead' && (
+        <div class="card" style="margin:8px 0 24px">
+          <p class="mute" style="margin:0 0 6px">Why Scott continuity matters:</p>
+          <div style="overflow-x:auto" tabindex="0" role="region" aria-label="Formula"><Tex display expr={String.raw`h(u) = \begin{cases} \tfrac{1+u}{2} & u < 1 \\ 2 & u \ge 1 \end{cases}`} /></div>
+          <p class="src" style="margin:0">Monotone on [0, ∞], not Scott continuous. Kleene iteration from 0 gives 0, ½, ¾, … → 1, but h(1) = 2; the least fixed point is 2.</p>
+          <p class="mute" style="margin:14px 0 6px">The opposite of a pointed dcpo need not be a dcpo:</p>
+          <p class="src" style="margin:0">Take P = {'{'}⊥, a, b{'}'} ∪ (0, 1], with ⊥ &lt; a, b &lt; t for every t ∈ (0, 1], and a, b incomparable. P is a pointed dcpo. In Pᵒᵖ the set {'{'}1/n{'}'} is directed but has no join: its lower bounds in P are ⊥, a and b, and a, b have no greatest element above both. (My example.)</p>
+        </div>
+      )}
+      {item.openQuestion && (
+        <>
+          <h2 style="font-size:1.4rem;margin-top:28px">Open question</h2>
+          <p style="border-left:3px solid var(--st-open);padding-left:12px;font-style:italic">{item.openQuestion}</p>
+        </>
+      )}
+      <h2 style="font-size:1.4rem;margin-top:28px">Known objections</h2>
+      {item.objections.length ? <ul class="prose">{item.objections.map((o) => <li>{o}</li>)}</ul> : <p class="mute">None recorded yet. If you have one, it is welcome.</p>}
+      <h2 style="font-size:1.4rem;margin-top:28px">Sources</h2>
+      <Sources sources={item.sources} />
+      {related.length > 0 && (
+        <>
+          <h2 style="font-size:1.4rem;margin-top:28px">On the map</h2>
+          <p style="display:flex;flex-wrap:wrap;gap:8px">{related.map((n) => <a class="btn" style={`min-height:40px;border-color:var(${BRANCHES[n.branch].colorVar})`} href={`/map?node=${n.id}`}>{n.label}</a>)}</p>
+        </>
+      )}
+      <div style="margin-top:28px"><DiscussThis topic={`research-${item.slug}`} /></div>
+    </div>
+  </article>
+</Base>

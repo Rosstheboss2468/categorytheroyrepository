@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import Status from '../../components/Status.astro';
+import { LEAD_QUESTION, DIRECTIONS } from '../../data/directions';
+import { CLAIMS } from '../../data/claims';
+import { BRANCHES } from '../../data/map';
+import { OWN_PAPERS, isPublic } from '../../data/papers';
+const papers = OWN_PAPERS.filter(isPublic);
+---
+<Base title="Research" description="Seven research directions and my claims about category theory for agent design, each with a status label, sources and known objections.">
+  <section class="band">
+    <div class="in">
+      <p class="eyebrow">Research</p>
+      <h1>Directions and claims</h1>
+      <p class="lede">Each item carries one label: Established, Claim, Open or Analogy. Each page lists its sources and the objections I know of. If you can strengthen or break one, that is the most useful thing you can do here.</p>
+
+      <a class="card" href={`/research/${LEAD_QUESTION.slug}`} style="display:block;margin-top:28px;text-decoration:none;box-shadow:inset 0 3px 0 var(--st-open)">
+        <p class="eyebrow" style="color:var(--st-open)">Lead question</p>
+        <h3 style="font:500 1.5rem/1.2 var(--font-serif)">{LEAD_QUESTION.title}</h3>
+        <Status status={LEAD_QUESTION.status} plain />
+      </a>
+
+      <h2 style="margin-top:44px" id="directions">Seven directions</h2>
+      <div class="grid-cards">
+        {DIRECTIONS.map((d) => (
+          <a class="card" href={`/research/${d.slug}`} style={`text-decoration:none;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 3px 0 var(${BRANCHES[d.branch].colorVar})`}>
+            <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+              <span style={`font:italic 500 3rem/1 var(--font-serif);color:var(${BRANCHES[d.branch].colorVar})`} aria-hidden="true">{d.letter}</span>
+              <Status status={d.status} plain />
+            </div>
+            <h3 style="font:500 1.3rem/1.2 var(--font-serif)"><span class="sr-only">Direction {d.letter}: </span>{d.title}</h3>
+            <p class="mute" style="margin:0;font-size:.95rem;border-left:3px solid var(--line);padding-left:10px;font-style:italic">{d.openQuestion}</p>
+          </a>
+        ))}
+      </div>
+
+      <h2 style="margin-top:44px" id="claims">Claims</h2>
+      <p class="lede" style="margin-bottom:16px">Mine, unreviewed. None is called a theorem unless a statement and proof are linked.</p>
+      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px">
+        {CLAIMS.map((c) => (
+          <li class="card" style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between">
+            <a href={`/research/${c.slug}`} style="font:500 1.15rem var(--font-serif)">{c.title}</a>
+            <span style="display:flex;gap:10px;align-items:center"><span class="mute" style="font-size:.85rem">{c.objections.length} known objection{c.objections.length === 1 ? '' : 's'}</span><Status status={c.status} /></span>
+          </li>
+        ))}
+      </ul>
+
+      {papers.length > 0 && (
+        <>
+          <h2 style="margin-top:44px" id="papers">Papers</h2>
+          <ul>{papers.map((p) => <li><a href={`/papers/${p.file}`}>{p.title}</a>{p.status === 'draft' && ' (Draft)'}</li>)}</ul>
+        </>
+      )}
+    </div>
+  </section>
+</Base>

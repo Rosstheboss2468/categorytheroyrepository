@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Status from '../components/Status.astro';
+import { STATUS_LABEL, STATUS_MEANING, type Status as S } from '../data/types';
+import { SITE } from '../config';
+const statuses = Object.keys(STATUS_LABEL) as S[];
+---
+<Base title="About" description="Who runs this site, how the status labels work, how to contribute, and how the material was written.">
+  <section class="band">
+    <div class="in narrow prose">
+      <p class="eyebrow">About</p>
+      <h1>About this site</h1>
+      <p>I am {SITE.author}. I build software around language-model agents and study applied category theory. This site is my working map of one research direction: whether the mathematics of compositional design can make agent harnesses composable, comparable and checkable. I am not an established category theorist, and I am publishing this so that people who are can tell me where it is wrong.</p>
+
+      <h2 style="margin-top:36px">How to read the labels</h2>
+      <p>Every claim, research direction and “In agent design” reading carries exactly one label.</p>
+      <dl class="kv">
+        {statuses.map((s) => (
+          <>
+            <dt id={`status-${s}`}><Status status={s} /></dt>
+            <dd>{STATUS_MEANING[s]}</dd>
+          </>
+        ))}
+      </dl>
+
+      <h2 style="margin-top:36px">How to contribute</h2>
+      <ul>
+        <li>Pick a claim on the <a href="/research">Research</a> page and try to break it. Each one lists the objections I already know of, so you can see what is new.</li>
+        <li>If a source is misdescribed, or a result is mislabelled as Open when it is known, that is the most useful correction of all.</li>
+        <li>{SITE.forumOpen ? <>Post on the <a href="/discuss">Discuss</a> page. No account is needed.</> : <>An open discussion forum, with no sign-up, is coming to the <a href="/discuss">Discuss</a> page.</>}</li>
+      </ul>
+
+      <h2 style="margin-top:36px" id="disclosure">How this was written</h2>
+      <p class="card" style="margin:0">Much of this material was drafted with AI assistance. Claims marked Claim have not been peer reviewed. Corrections are welcome.</p>
+
+      <h2 style="margin-top:36px">Copyright and sources</h2>
+      <p>Papers by other authors are linked, never re-hosted. Summaries of their work describe what each paper says, including the limits it states itself, with section numbers.</p>
+      <p>This site sets no tracking cookies and runs no analytics.</p>
+    </div>
+  </section>
+</Base>
