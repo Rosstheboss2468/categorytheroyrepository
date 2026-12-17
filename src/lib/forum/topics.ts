@@ -7,11 +7,12 @@ export interface Topic {
   title: string;
   /** Where the topic lives on the site. */
   href?: string;
-  group: 'general' | 'research' | 'term';
+  group: 'general' | 'paper' | 'research' | 'term';
 }
 
 const list: Topic[] = [
   { key: 'general', title: 'General discussion', group: 'general' },
+  { key: 'paper-sound-by-construction', title: 'Review: Sound by Construction', href: '/review', group: 'paper' },
   { key: `research-${LEAD_QUESTION.slug}`, title: LEAD_QUESTION.title, href: `/research/${LEAD_QUESTION.slug}`, group: 'research' },
   ...DIRECTIONS.map((d) => ({ key: `research-${d.slug}`, title: d.title, href: `/research/${d.slug}`, group: 'research' as const })),
   ...CLAIMS.map((c) => ({ key: `research-${c.slug}`, title: c.title, href: `/research/${c.slug}`, group: 'research' as const })),

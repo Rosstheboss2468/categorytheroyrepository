@@ -48,7 +48,7 @@ const papers = OWN_PAPERS.filter(isPublic);
       {papers.length > 0 && (
         <>
           <h2 style="margin-top:44px" id="papers">Papers</h2>
-          <ul>{papers.map((p) => <li><a href={`/papers/${p.file}`}>{p.title}</a>{p.status === 'draft' ? ' (Draft)' : ' (preprint, not peer reviewed)'}</li>)}</ul>
+          <ul>{papers.map((p) => <li><a href={`/papers/${p.file}`}>{p.title}</a>{p.status === 'draft' ? ' (Draft)' : ' (preprint, not peer reviewed)'}{p.slug === 'sound-by-construction' && <> · <a href="/review">Review wanted</a></>}</li>)}</ul>
         </>
       )}
     </div>

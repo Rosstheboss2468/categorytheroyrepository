@@ -837,3 +837,20 @@ dialog.report[open] {
     animation: none;
   }
 }
+.results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.results li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+.results li a {
+  font-weight: 600;
+  min-width: 9.5em;
+}

@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+import { OWN_PAPERS } from '../data/papers';
+
+const paper = OWN_PAPERS.find((p) => p.slug === 'sound-by-construction')!;
+const pdf = `/papers/${paper.file}`;
+const at = (page: number) => `${pdf}#page=${page}`;
+
+type Item = { ref: string; name: string; page: number; ask?: string };
+const sections: { title: string; section: string; items: Item[]; ask: string }[] = [
+  {
+    title: 'Sandwich semantics and three-valued verdicts',
+    section: '§4',
+    ask: 'Do the under- and over-approximations really propagate through series, parallel and feedback composition? Is the split between the open-world and closed-world readings (Assumptions 4.8 and 4.9) the right one, and is each verdict paired with the reading it needs?',
+    items: [
+      { ref: 'Lemma 4.2', name: 'Monotonicity of the operations', page: 8 },
+      { ref: 'Theorem 4.3', name: 'Sandwich soundness', page: 8 },
+      { ref: 'Corollary 4.5', name: 'Verdict soundness', page: 9 },
+      { ref: 'Theorem 4.6', name: 'Verdict stability under refinement', page: 9 },
+      { ref: 'Proposition 4.10', name: 'Which verdict needs which reading', page: 9 },
+    ],
+  },
+  {
+    title: 'Feedback',
+    section: '§5',
+    ask: 'Lemma 5.1 identifies the categorical trace with the loop constraint. Is that consistent with the trace on feasibility relations in Censi (2016) and Huang & Zardini? Is the counterexample in Proposition 5.3 airtight for every N?',
+    items: [
+      { ref: 'Lemma 5.1', name: 'Trace equals the loop constraint', page: 10 },
+      { ref: 'Lemma 5.2', name: 'Closed form for linear loops', page: 10 },
+      { ref: 'Proposition 5.3', name: 'Truncated Kleene iteration is unsound for PASS', page: 11 },
+    ],
+  },
+  {
+    title: 'Several resources',
+    section: '§6',
+    ask: 'Is Proposition 6.3 (no choice of positive weights makes scalarised FAIL verdicts sound) stated at the right generality, and is it already known under another name?',
+    items: [
+      { ref: 'Proposition 6.1', name: 'Antichain composition', page: 12 },
+      { ref: 'Proposition 6.2', name: 'Sound pruning', page: 12 },
+      { ref: 'Proposition 6.3', name: 'Scalarisation is unsound for FAIL', page: 13 },
+    ],
+  },
+  {
+    title: 'Compiled harnesses: termination, loudness, budgets',
+    section: '§7',
+    ask: 'The compilation goes into Kleisli arrows of an exceptions–cost–probability monad. Is that monad well defined, and do the structural inductions behind loudness and budget safety cover feedback? Are Assumptions 7.2 and 7.9 strong enough, or stronger than needed?',
+    items: [
+      { ref: 'Theorem 7.3', name: 'Termination bound', page: 14 },
+      { ref: 'Lemma 7.5', name: 'Closure of loudness', page: 14 },
+      { ref: 'Theorem 7.6', name: 'No silent failure', page: 15 },
+      { ref: 'Theorem 7.8', name: 'Budget safety', page: 15 },
+      { ref: 'Proposition 7.10', name: 'No spurious cap escalations', page: 15 },
+      { ref: 'Theorem 7.11', name: 'Composition of guarantees', page: 15 },
+    ],
+  },
+  {
+    title: 'Stochastic components',
+    section: '§8',
+    ask: 'Is a union bound the right tool here, or is it so loose that the guarantee is useless in practice?',
+    items: [{ ref: 'Proposition 8.1', name: 'Union bound', page: 16 }],
+  },
+];
+const count = sections.reduce((n, s) => n + s.items.length, 0);
+---
+<Base title="Review wanted: Sound by Construction" description={`Please check my preprint, Sound by Construction: ${count} results on interval co-design semantics, typed holes and loud failure for compiled agent harnesses. Not peer reviewed.`}>
+  <section class="band">
+    <div class="in narrow">
+      <p class="eyebrow">Review wanted · preprint, not peer reviewed</p>
+      <h1 style="max-width:22ch">Please check this paper</h1>
+      <p class="lede">{paper.title}. {paper.authors}, December 2026. 24 pages.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 8px">
+        <a class="btn primary" href={pdf}>Read the paper (PDF)</a>
+        {SITE.forumOpen && <a class="btn" href="/discuss/paper-sound-by-construction">Post a review comment</a>}
+      </div>
+      <div class="prose">
+        <p>Nobody has refereed this yet. It makes {count} formal claims, and I would rather hear that one is wrong now than after someone builds on it. Any check helps, from a single lemma to the whole paper.</p>
+
+        <h2>What helps most</h2>
+        <ul>
+          <li><strong>A counterexample</strong> to any stated result.</li>
+          <li><strong>A gap in a proof</strong>, or an assumption that is used but never stated.</li>
+          <li><strong>Prior work</strong> that already proves something here, possibly under another name.</li>
+          <li><strong>A result that is true but weaker than claimed</strong>, or stated more narrowly than it needs to be.</li>
+          <li><strong>Notation or definitions</strong> that are unclear or inconsistent.</li>
+        </ul>
+        <p>Please cite the result number and page so I can find it. Section 10.3 lists what the approach does not guarantee; if that list is missing something, that is worth saying too.</p>
+
+        <h2>What to check</h2>
+        <p class="mute">Page numbers open the PDF at that page.</p>
+      </div>
+
+      {sections.map((s) => (
+        <article class="card" style="margin:16px 0">
+          <p class="eyebrow" style="margin:0">{s.section}</p>
+          <h3 style="margin:4px 0 8px">{s.title}</h3>
+          <ul class="results">
+            {s.items.map((i) => (
+              <li><a href={at(i.page)}>{i.ref}</a> <span>{i.name}</span> <span class="mute small">p. {i.page}</span></li>
+            ))}
+          </ul>
+          <p class="mute" style="margin:10px 0 0">{s.ask}</p>
+        </article>
+      ))}
+
+      <div class="prose">
+        <h2>How to send a review</h2>
+        {SITE.forumOpen ? (
+          <p>Post in the <a href="/discuss/paper-sound-by-construction">review thread</a>. No account is needed, maths in <code>$…$</code> renders, and you can stay anonymous. I reply there, marked as the author, and correct the paper where a comment shows I am wrong.</p>
+        ) : (
+          <p>A review thread opens here with the discussion forum, which is coming soon. It will need no account, render maths in <code>$…$</code>, and let you stay anonymous. I will reply there, marked as the author, and correct the paper where a comment shows I am wrong.</p>
+        )}
+        <p>Corrections will be listed on this page with credit, by the name you post under, or as Anonymous.</p>
+        <h2>Where it fits</h2>
+        <p>The paper is the formal core of the <a href="/research">research direction</a> on this site. The claims it touches are labelled there, with their sources and known objections.</p>
+      </div>
+    </div>
+  </section>
+</Base>

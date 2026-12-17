@@ -46,6 +46,7 @@ const paperLive = paper && isPublic(paper) && paper.file;
     <div class="in">
       <h2>What is here</h2>
       <div class="grid-cards" style="margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))">
+        {paperLive && <a class="card" href="/review" style="text-decoration:none;box-shadow:inset 0 3px 0 var(--gold)"><h3>Review wanted</h3><p class="mute" style="margin:0">My preprint, Sound by Construction, has not been refereed. Here is what to check, result by result.</p></a>}
         <a class="card" href="/research" style="text-decoration:none"><h3>Research</h3><p class="mute" style="margin:0">{DIRECTIONS.length} directions and {CLAIMS.length} claims, each with a status, sources and the objections I know of.</p></a>
         <a class="card" href="/map" style="text-decoration:none"><h3>Map</h3><p class="mute" style="margin:0">How co-design, resource theory, harnesses, Poly and feedback connect, as one interactive mind map.</p></a>
         <a class="card" href="/learn" style="text-decoration:none"><h3>Learn</h3><p class="mute" style="margin:0">{GLOSSARY.length} terms, each with a diagram, an intuition, the formal definition and a self-test.</p></a>

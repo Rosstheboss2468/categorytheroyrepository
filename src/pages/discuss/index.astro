@@ -44,7 +44,7 @@ const label = (k: string) => { const c = n(k); return c ? ` · ${c} ${c === 1 ? 
         <>
           <p>Every claim, direction and glossary term has its own thread. Pick one and post: no account, no sign-in. Objections and counterexamples are the most useful thing you can leave.</p>
           {paused && <p class="note" role="status">Posting is paused for now. Reading still works.</p>}
-          <p><a class="btn primary" href="/discuss/general">General discussion{label('general')}</a></p>
+          <p style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn primary" href="/discuss/paper-sound-by-construction">Review the paper{label('paper-sound-by-construction')}</a><a class="btn" href="/discuss/general">General discussion{label('general')}</a></p>
 
           {recent.length > 0 && (
             <>

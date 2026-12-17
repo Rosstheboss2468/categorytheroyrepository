@@ -44,6 +44,16 @@ test.describe('navigation', () => {
   });
 });
 
+test('review page lists the results with page links', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /Review wanted/ }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Please check this paper');
+  await expect(page.getByRole('link', { name: 'Theorem 4.3' })).toHaveAttribute('href', '/papers/sound-by-construction.pdf#page=8');
+  await expect(page.locator('.results li')).toHaveCount(18);
+  const pdf = await page.request.get('/papers/sound-by-construction.pdf');
+  expect(pdf.headers()['content-type']).toContain('application/pdf');
+});
+
 test.describe('map', () => {
   test('desktop: select a node by mouse and keyboard; filter a branch', async ({ page }, info) => {
     test.skip(isPhone(info.project.name), 'desktop only');
@@ -159,7 +169,7 @@ test.describe('links', () => {
       for (const h of hrefs) {
         if (/^(https?:|mailto:)/.test(h)) continue;
         const u = new URL(h, 'http://x' + path);
-        if (u.hash) anchors.push([u.pathname, u.hash.slice(1)]);
+        if (u.hash && !u.pathname.startsWith('/papers/')) anchors.push([u.pathname, u.hash.slice(1)]);
         if (!seen.has(u.pathname) && !u.pathname.startsWith('/papers/')) queue.push(u.pathname);
       }
     }
@@ -173,7 +183,7 @@ test.describe('links', () => {
 });
 
 test.describe('accessibility', () => {
-  for (const path of ['/', '/map', '/research', '/research/harness-t-algebra', '/learn', '/learn/kleene-fixed-point-theorem', '/library', '/about']) {
+  for (const path of ['/', '/review', '/map', '/research', '/research/harness-t-algebra', '/learn', '/learn/kleene-fixed-point-theorem', '/library', '/about']) {
     test(`axe: ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.waitForTimeout(700); // let entry animations settle before contrast checks
