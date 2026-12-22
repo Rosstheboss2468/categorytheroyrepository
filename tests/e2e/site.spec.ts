@@ -9,7 +9,7 @@ test.describe('navigation', () => {
     ['/research', 'Research', 'Directions and claims'],
     ['/learn', 'Learn', 'Glossary and classroom'],
     ['/library', 'Library', 'Sources'],
-    ['/discuss', 'Discuss', 'Discussion'],
+    ['/blog', 'Blog', 'Articles'],
     ['/about', 'About', 'About this site'],
   ]) {
     test(`nav to ${label}`, async ({ page }) => {
@@ -52,6 +52,16 @@ test('review page lists the results with page links', async ({ page }) => {
   await expect(page.locator('.results li')).toHaveCount(18);
   const pdf = await page.request.get('/papers/sound-by-construction.pdf');
   expect(pdf.headers()['content-type']).toContain('application/pdf');
+});
+
+test('blog: list, RSS feed, and drafts stay off the live site', async ({ page, request }) => {
+  await page.goto('/blog');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Articles');
+  await expect(page.locator('link[type="application/rss+xml"]')).toHaveAttribute('href', '/blog/rss.xml');
+  const rss = await request.get('/blog/rss.xml');
+  expect(rss.headers()['content-type']).toMatch(/xml/);
+  expect(await rss.text()).toContain('<rss version="2.0">');
+  expect((await request.get('/blog/antt-vs-lean')).status()).toBe(404);
 });
 
 test.describe('map', () => {

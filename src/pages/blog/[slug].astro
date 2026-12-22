@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { SITE } from '../../config';
+import { posts, longDate, readingMinutes, type Post } from '../../lib/blog';
+
+export async function getStaticPaths() {
+  const list = await posts();
+  return list.map((post, i) => ({ params: { slug: post.id }, props: { post, newer: list[i - 1], older: list[i + 1] } }));
+}
+const { post, newer, older } = Astro.props as { post: Post; newer?: Post; older?: Post };
+const { Content } = await render(post);
+const d = post.data;
+---
+<Base title={d.title} description={d.description} noindex={d.draft}>
+  <article class="band">
+    <div class="in narrow">
+      <p class="eyebrow"><a href="/blog">Blog</a>{d.draft && ' · DRAFT (not on the live site)'}</p>
+      <h1 class="post-title">{d.title}</h1>
+      <p class="lede">{d.description}</p>
+      <p class="byline mute">
+        {SITE.author} · <time datetime={d.date.toISOString()}>{longDate(d.date)}</time>
+        {d.updated && <> · updated <time datetime={d.updated.toISOString()}>{longDate(d.updated)}</time></>}
+        {` · ${readingMinutes(post.body)} min read`}
+      </p>
+      <div class="article">
+        <Content />
+      </div>
+      <nav class="post-nav" aria-label="More articles">
+        {older ? <a href={`/blog/${older.id}`}><span class="mute small">Older</span>{older.data.title}</a> : <span />}
+        {newer ? <a href={`/blog/${newer.id}`} style="text-align:right"><span class="mute small">Newer</span>{newer.data.title}</a> : <span />}
+      </nav>
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../config';
+import { posts, longDate, readingMinutes } from '../../lib/blog';
+
+const list = await posts();
+---
+<Base title="Blog" description={`Articles by ${SITE.author} on category theory, proof assistants and agent design.`}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title={`${SITE.name}: Blog`} href="/blog/rss.xml" />
+  <section class="band">
+    <div class="in narrow">
+      <p class="eyebrow">Blog</p>
+      <h1>Articles</h1>
+      <p class="lede">Shorter pieces by {SITE.author}: category theory, proof assistants and agent design, written as I learn. <a href="/blog/rss.xml">RSS feed</a>.</p>
+      {list.length === 0 ? (
+        <p class="mute" style="margin-top:32px">The first article is on its way.</p>
+      ) : (
+        <ol class="posts">
+          {list.map((p) => (
+            <li>
+              <a class="card post-card" href={`/blog/${p.id}`}>
+                <p class="eyebrow" style="margin:0">
+                  <time datetime={p.data.date.toISOString()}>{longDate(p.data.date)}</time> · {readingMinutes(p.body)} min read{p.data.draft && ' · DRAFT'}
+                </p>
+                <h2>{p.data.title}</h2>
+                <p class="mute" style="margin:0">{p.data.description}</p>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </section>
+</Base>

@@ -67,3 +67,7 @@ Set up once:
 Privacy: no accounts, no cookies, no IP addresses stored. A daily-salted HMAC of the IP is kept for 24 hours for rate limits and report de-duplication. Row Level Security is on for every table; the public role can only read visible posts.
 
 Local development: `FORUM_MEMORY=1 npm run dev` uses an in-memory store (admin password `dev-admin-password`).
+
+### Blog
+
+Articles live in `src/content/blog/`, one Markdown file each; the file name is the URL (`lean-notes.md` → `/blog/lean-notes`). Front matter: `title`, `description`, `date`, optional `updated` and `tags`, and `draft`. Drafts (`draft: true`) show in `npm run dev` only and are never built for the live site. Maths in `$…$` / `$$…$$`; Lean code in a ` ```lean4 ` block. RSS: `/blog/rss.xml`.
