@@ -772,3 +772,53 @@ main {
 .post-title + .lede {
   margin-bottom: 12px;
 }
+/* Blog: tables and figures */
+.article .table-wrap,
+.article table {
+  font: 0.9rem/1.45 var(--font-sans);
+}
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.article th,
+.article td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.article thead th {
+  border-bottom: 2px solid var(--gold);
+  color: var(--ink);
+}
+.article th:first-child,
+.article td:first-child {
+  width: 24%;
+}
+@media (max-width: 520px) {
+  .article table {
+    font-size: 0.8rem;
+  }
+  .article th,
+  .article td {
+    padding: 8px 6px;
+  }
+}
+.article td code {
+  font-size: 0.82rem;
+}
+.article figure {
+  margin: 2em 0;
+}
+.article .fig-title {
+  font: 600 1.15rem var(--font-serif);
+  margin-bottom: 14px;
+}
+.article figure svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}

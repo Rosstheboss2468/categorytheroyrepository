@@ -61,7 +61,11 @@ test('blog: list, RSS feed, and drafts stay off the live site', async ({ page, r
   const rss = await request.get('/blog/rss.xml');
   expect(rss.headers()['content-type']).toMatch(/xml/);
   expect(await rss.text()).toContain('<rss version="2.0">');
-  expect((await request.get('/blog/antt-vs-lean')).status()).toBe(404);
+  await page.getByRole('link', { name: /Lean was built for humans/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lean was built for humans. AnTT was built for the robots.');
+  await expect(page.locator('.article table tbody tr')).toHaveCount(8);
+  await expect(page.getByRole('img', { name: 'Two ways to match true and false with themselves' })).toBeVisible();
+  expect(await (await request.get('/blog/rss.xml')).text()).toContain('/blog/lean-vs-antt');
 });
 
 test.describe('map', () => {
@@ -193,7 +197,7 @@ test.describe('links', () => {
 });
 
 test.describe('accessibility', () => {
-  for (const path of ['/', '/review', '/map', '/research', '/research/harness-t-algebra', '/learn', '/learn/kleene-fixed-point-theorem', '/library', '/about']) {
+  for (const path of ['/', '/review', '/blog/lean-vs-antt', '/map', '/research', '/research/harness-t-algebra', '/learn', '/learn/kleene-fixed-point-theorem', '/library', '/about']) {
     test(`axe: ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.waitForTimeout(700); // let entry animations settle before contrast checks
