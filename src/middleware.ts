@@ -1,6 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 
-/** Security headers for server-rendered responses (the forum). Static files are unaffected. */
+/** Security headers for server-rendered responses. Static files are unaffected. */
 export const onRequest = defineMiddleware(async (_ctx, next) => {
   const res = await next();
   const h = res.headers;

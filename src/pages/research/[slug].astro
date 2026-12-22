@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import Status from '../../components/Status.astro';
 import Sources from '../../components/Sources.astro';
-import DiscussThis from '../../components/DiscussThis.astro';
 import Tex from '../../components/Tex.astro';
 import { LEAD_QUESTION, DIRECTIONS } from '../../data/directions';
 import { CLAIMS } from '../../data/claims';
@@ -54,7 +53,6 @@ const desc = `${item.eyebrow}. Status: ${item.status}. ${item.body.slice(0, 150)
           <p style="display:flex;flex-wrap:wrap;gap:8px">{related.map((n) => <a class="btn" style={`min-height:40px;border-color:var(${BRANCHES[n.branch].colorVar})`} href={`/map?node=${n.id}`}>{n.label}</a>)}</p>
         </>
       )}
-      <div style="margin-top:28px"><DiscussThis topic={`research-${item.slug}`} /></div>
     </div>
   </article>
 </Base>

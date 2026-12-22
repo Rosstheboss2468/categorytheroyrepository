@@ -22,7 +22,7 @@ const paperLive = paper && isPublic(paper) && paper.file;
       <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px">
         <a class="btn primary" href="/map">Explore the map</a>
         {paperLive && <a class="btn" href={`/papers/${paper!.file}`}>Read the paper</a>}
-        {SITE.forumOpen ? <a class="btn" href="/discuss">Join the discussion</a> : <a class="btn" href="/research">Read the claims</a>}
+        <a class="btn" href="/research">Read the claims</a>
       </div>
     </div>
   </section>

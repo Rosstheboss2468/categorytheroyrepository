@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Status from '../../components/Status.astro';
-import DiscussThis from '../../components/DiscussThis.astro';
 import { GLOSSARY } from '../../data/glossary';
 import { LESSONS } from '../../data/lessons';
 import { SV, diagramFor, kleeneDiagram } from '../../data/diagrams';
@@ -54,7 +53,6 @@ const next = GLOSSARY[i + 1];
         {next ? <a class="btn" href={`/learn/${next.slug}`} rel="next">{next.term} →</a> : <a class="btn" href="/learn">Back to the glossary</a>}
       </nav>
       <p id="prog" class="mute" style="text-align:center;font-size:.9rem" aria-live="polite"></p>
-      <div style="margin-top:18px"><DiscussThis topic={`term-${t.slug}`} /></div>
     </div>
   </article>
   <script>

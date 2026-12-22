@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE } from '../config';
 import { OWN_PAPERS } from '../data/papers';
 
 const paper = OWN_PAPERS.find((p) => p.slug === 'sound-by-construction')!;
@@ -71,7 +70,6 @@ const count = sections.reduce((n, s) => n + s.items.length, 0);
       <p class="lede">{paper.title}. {paper.authors}, December 2026. 24 pages.</p>
       <div style="display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 8px">
         <a class="btn primary" href={pdf}>Read the paper (PDF)</a>
-        {SITE.forumOpen && <a class="btn" href="/discuss/paper-sound-by-construction">Post a review comment</a>}
       </div>
       <div class="prose">
         <p>Nobody has refereed this yet. It makes {count} formal claims, and I would rather hear that one is wrong now than after someone builds on it. Any check helps, from a single lemma to the whole paper.</p>
@@ -104,13 +102,8 @@ const count = sections.reduce((n, s) => n + s.items.length, 0);
       ))}
 
       <div class="prose">
-        <h2>How to send a review</h2>
-        {SITE.forumOpen ? (
-          <p>Post in the <a href="/discuss/paper-sound-by-construction">review thread</a>. No account is needed, maths in <code>$…$</code> renders, and you can stay anonymous. I reply there, marked as the author, and correct the paper where a comment shows I am wrong.</p>
-        ) : (
-          <p>A review thread opens here with the discussion forum, which is coming soon. It will need no account, render maths in <code>$…$</code>, and let you stay anonymous. I will reply there, marked as the author, and correct the paper where a comment shows I am wrong.</p>
-        )}
-        <p>Corrections will be listed on this page with credit, by the name you post under, or as Anonymous.</p>
+        <h2>Corrections</h2>
+        <p>Corrections will be listed on this page with credit to whoever found them. A way to send comments directly will be added here.</p>
         <h2>Where it fits</h2>
         <p>The paper is the formal core of the <a href="/research">research direction</a> on this site. The claims it touches are labelled there, with their sources and known objections.</p>
       </div>
