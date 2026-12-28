@@ -81,7 +81,7 @@ const RAW: [level: number, rows: Row[]][] = [
     ['Monad / Kleisli / T-algebra', 'Monad T = effects; Kleisli arrows X → TY; a T-algebra TA → A collapses the effect.', 'Agents = Kleisli arrows; harness = T-algebra. Known objection: for the exception monad an algebra gives every error a default value.', 'claim', 'Mac Lane ch. VI', 'core'],
   ]],
   [7, [
-    ['Sheaf', 'Local data that agrees on overlaps glues uniquely to global data.', 'Local guarantees → a global guarantee.', 'analogy', 'SS ch. 7', 'useful'],
+    ['Sheaf', 'Local data that agrees on overlaps glues uniquely to global data.', 'Local guarantees → a global guarantee.', 'analogy', 'SS ch. 7; Schultz & Spivak 2017', 'useful'],
     ['Homotopy equivalence', 'Maps f, g with gf ≃ id and fg ≃ id: “same up to deformation”.', 'A coarse notion of “same harness”.', 'analogy', 'Topology', 'useful'],
     ['Simple homotopy / Whitehead torsion', 'A finer equivalence, built from elementary expansions and collapses. Whitehead torsion measures the difference between a homotopy equivalence and a simple one.', 'An analogy for coarse versus fine notions of harness equivalence.', 'analogy', 'Milnor 1966; Cohen 1973', 'useful'],
     ['Operad (little disks)', 'The little disks operad: operations are configurations of small disks inside a unit disk, composed by inserting a configuration into one small disk.', 'A geometric operad to compare with the combinatorial operads used for skill composition.', 'analogy', 'Boardman–Vogt 1973; May 1972', 'further'],
