@@ -113,7 +113,7 @@ export interface Lesson {
   answer: string;
 }
 
-export type LibraryGroup = 'start' | 'cd' | 'rs' | 'hn' | 'po' | 'lp' | 'db' | 'bk' | 'pu' | 'tl';
+export type LibraryGroup = 'start' | 'cd' | 'rs' | 'pr' | 'hn' | 'po' | 'lp' | 'db' | 'bk' | 'pu' | 'tl';
 
 export interface LibraryEntry {
   slug: string;

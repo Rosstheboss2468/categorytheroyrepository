@@ -10,6 +10,7 @@ export const LEVELS = [
   'Level 6 · Composition & interaction (ch. 6, Poly)',
   'Level 7 · Consistency and homotopy',
   'Level 8 · AGI architectures & self-improvement',
+  'Level 9 · Probability & Markov categories',
 ] as const;
 
 type Row = [term: string, definition: string, agentReading: string, agentStatus: Status, where: string, tier: Tier];
@@ -94,6 +95,16 @@ const RAW: [level: number, rows: Row[]][] = [
     ['Bottleneck fixed point', 'When loops are composed, the least fixed point is capped by the tightest loop.', 'A research loop with k > 1 can still plateau under a fixed compute budget.', 'claim', 'no source, my claim', 'useful'],
     ['Löbian obstacle', 'Löb: if ⊢ □P → P then ⊢ P. A consistent system cannot prove “whatever I prove is true” for all P.', 'A self-improver certifying its own successor meets Löb; ArchAgents keeps proofs external (Remark 5.1).', 'analogy', 'Löb 1955; Yudkowsky & Herreshoff 2013', 'useful'],
     ['Censi loop as a trace', 'In Feas, Tr(Φ)(f, r) = ∃u. Φ((f,u),(r,u)): feed u back and ask whether some u works. For DPs, Censi’s loop operator and the trace are interdefinable but not identical.', 'Kleene’s ascent finds the least such u, so it adds computation on top of the trace.', 'established', 'SS ch. 4; Censi 2016, §II', 'core'],
+  ]],
+  [9, [
+    ['Distribution monad', 'D X = finitely supported probability distributions on X. The unit is the point mass δ; multiplication averages a distribution of distributions.', 'A model call returns a distribution over answers, not one answer.', 'analogy', 'Fritz 2019', 'core'],
+    ['Markov kernel', 'A map f: X → D Y, written f(y | x): a Kleisli arrow of D. Composition: (f ⨾ g)(z | x) = Σ_y f(y | x) g(z | y).', 'An agent step: for each input, the chance of each output. Chaining steps sums over everything the middle step might say.', 'analogy', 'Fritz 2019, Ex. 2.5', 'core'],
+    ['Copy-discard category', 'A symmetric monoidal category where every object has compatible copy X → X ⊗ X and discard X → I maps, forming a commutative comonoid.', 'Wires carrying information, such as a prompt or context, can be duplicated or dropped.', 'analogy', 'Cho & Jacobs 2017', 'useful'],
+    ['Markov category', 'A copy-discard category where discarding is natural: f ⨾ discard = discard for every f. Equivalently, the unit I is terminal.', 'Every step returns something. If nobody reads the output, the step may as well not have run, ignoring its cost.', 'analogy', 'Fritz 2019, Def. 2.1', 'core'],
+    ['Deterministic morphism', 'f with f ⨾ copy = copy ⨾ (f ⊗ f): running once and copying equals running twice. For finite kernels, exactly the functions.', 'A test for code versus model: does calling twice always give the same pair as calling once and sharing the answer?', 'claim', 'Fritz 2019, Def. 10.1', 'core'],
+    ['Conditional independence', 'X and Y are independent given W when p(x, y | w) = p(x | w) p(y | w).', 'Two reviewers built on the same model are not independent just because they run separately.', 'claim', 'Fritz 2019, §12', 'core'],
+    ['Bayesian inversion', 'Given a prior p on X and f: X → Y, a map backwards f†: Y → X with p(x) f(y | x) = q(y) f†(x | y), where q = p ⨾ f.', 'From “the check passed” to “how likely is the answer right?”', 'analogy', 'Cho & Jacobs 2017', 'useful'],
+    ['Partial Markov category', 'A copy-discard category with conditionals, where maps need not be total. Example: finite subdistributions, whose total mass may be below 1.', 'A step that may fail: the missing mass is the chance of failure. It records that a run failed, not which error it raised.', 'claim', 'Di Lavore, Román & Sobociński 2025, Def. 3.1', 'useful'],
   ]],
 ];
 

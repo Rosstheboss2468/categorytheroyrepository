@@ -101,12 +101,12 @@ test.describe('map', () => {
 test.describe('search', () => {
   test('glossary search and tier filter', async ({ page }) => {
     await page.goto('/learn');
-    await expect(page.locator('.term:visible')).toHaveCount(51);
+    await expect(page.locator('.term:visible')).toHaveCount(59);
     await page.getByPlaceholder(/Search a term/).fill('trace');
     await expect(page.locator('.term:visible').first()).toBeVisible();
     const n = await page.locator('.term:visible').count();
     expect(n).toBeGreaterThan(0);
-    expect(n).toBeLessThan(51);
+    expect(n).toBeLessThan(59);
     await page.getByPlaceholder(/Search a term/).fill('');
     await page.getByRole('group', { name: 'Filter by reading priority' }).getByRole('button', { name: 'Further' }).click();
     for (const t of await page.locator('.term:visible').all()) await expect(t).toHaveAttribute('data-tier', 'further');
@@ -115,9 +115,9 @@ test.describe('search', () => {
   });
   test('library search, filters and BibTeX', async ({ page, context }, info) => {
     await page.goto('/library');
-    await expect(page.locator('.li')).toHaveCount(47);
+    await expect(page.locator('.li')).toHaveCount(51);
     await page.getByPlaceholder(/Search title/).fill('Censi');
-    await expect(page.getByText(/of 47 sources/)).toBeVisible();
+    await expect(page.getByText(/of 51 sources/)).toBeVisible();
     expect(await page.locator('.li').count()).toBeLessThan(10);
     await page.getByPlaceholder(/Search title/).fill('');
     await page.getByRole('group', { name: 'Filter by topic' }).getByRole('button', { name: 'Start here' }).click();
@@ -144,7 +144,7 @@ test.describe('lessons', () => {
     await expect(page.getByRole('button', { name: /Learned ✓/ })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('link', { name: /Kleene fixed point theorem →/ }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Kleene fixed point theorem');
-    await expect(page.getByText('1 of 51 learned')).toBeVisible();
+    await expect(page.getByText('1 of 59 learned')).toBeVisible();
     const bars = page.locator('.viz rect.cell');
     await expect(bars).toHaveCount(2);
     await page.getByRole('button', { name: 'Next iteration' }).click();
@@ -153,11 +153,11 @@ test.describe('lessons', () => {
     await page.getByRole('button', { name: 'Reset' }).click();
     await expect(bars).toHaveCount(2);
   });
-  test('all 51 lessons render a diagram', async ({ page, request }) => {
+  test('all 59 lessons render a diagram', async ({ page, request }) => {
     test.setTimeout(120_000);
     await page.goto('/learn');
     const hrefs = await page.locator('.term a[href^="/learn/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
-    expect(hrefs).toHaveLength(51);
+    expect(hrefs).toHaveLength(59);
     for (const h of hrefs) {
       const html = await (await request.get(h)).text();
       expect(html, h).toContain('<svg');

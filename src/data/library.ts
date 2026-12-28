@@ -1,6 +1,6 @@
 import type { LibraryEntry, LibraryGroup } from './types';
 
-/** 36 arXiv sources and 11 other links. Links only: no third-party PDF is hosted. */
+/** 39 arXiv sources and 12 other links. Links only: no third-party PDF is hosted. */
 export const LIBRARY: LibraryEntry[] = [
   {slug: "1803.05316",group: "start",start: true,title: "Seven Sketches in Compositionality",authors: "Fong & Spivak",year: "2018",arxiv: "1803.05316",url: "https://arxiv.org/abs/1803.05316",pdf: "https://arxiv.org/pdf/1803.05316",note: "",kind: "book"},
   {slug: "1512.08055",group: "start",start: true,title: "A Mathematical Theory of Co-Design",authors: "Censi",year: "2015",arxiv: "1512.08055",url: "https://arxiv.org/abs/1512.08055",pdf: "https://arxiv.org/pdf/1512.08055",note: "",kind: "article"},
@@ -13,6 +13,10 @@ export const LIBRARY: LibraryEntry[] = [
   {slug: "1409.5531",group: "rs",title: "A Mathematical Theory of Resources",authors: "Coecke, Fritz & Spekkens",year: "2014",arxiv: "1409.5531",url: "https://arxiv.org/abs/1409.5531",pdf: "https://arxiv.org/pdf/1409.5531",note: "",kind: "article"},
   {slug: "1504.03661",group: "rs",title: "Resource Convertibility and Ordered Commutative Monoids",authors: "Fritz",year: "2015",arxiv: "1504.03661",url: "https://arxiv.org/abs/1504.03661",pdf: "https://arxiv.org/pdf/1504.03661",note: "",kind: "article"},
   {slug: "lawvere-1973",group: "rs",title: "Metric spaces, generalized logic, and closed categories",authors: "Lawvere",year: "1973",url: "http://www.tac.mta.ca/tac/reprints/articles/1/tr1.pdf",venue: "Reprints in Theory and Applications of Categories 1 (2002)",note: "TAC reprint (free PDF)",kind: "article"},
+  {slug: "1908.07021",group: "pr",title: "A synthetic approach to Markov kernels, conditional independence and theorems on sufficient statistics",authors: "Fritz",year: "2019",arxiv: "1908.07021",url: "https://arxiv.org/abs/1908.07021",pdf: "https://arxiv.org/pdf/1908.07021",note: "",kind: "article"},
+  {slug: "1709.00322",group: "pr",title: "Disintegration and Bayesian Inversion via String Diagrams",authors: "Cho & Jacobs",year: "2017",arxiv: "1709.00322",url: "https://arxiv.org/abs/1709.00322",pdf: "https://arxiv.org/pdf/1709.00322",note: "",kind: "article"},
+  {slug: "2502.03477",group: "pr",title: "Partial Markov Categories",authors: "Di Lavore, Román & Sobociński",year: "2025",arxiv: "2502.03477",url: "https://arxiv.org/abs/2502.03477",pdf: "https://arxiv.org/pdf/2502.03477",note: "",kind: "article"},
+  {slug: "moggi-1991",group: "pr",title: "Notions of computation and monads",authors: "Moggi",year: "1991",url: "https://doi.org/10.1016/0890-5401(91)90052-4",doi: "10.1016/0890-5401(91)90052-4",venue: "Information and Computation 93(1)",note: "Publisher DOI (Elsevier); no arXiv copy",kind: "article"},
   {slug: "2605.12239",group: "hn",title: "Harness Engineering as Categorical Architecture",authors: "Banu",year: "2026",arxiv: "2605.12239",url: "https://arxiv.org/abs/2605.12239",pdf: "https://arxiv.org/pdf/2605.12239",note: "Limits stated by the author in §7.2",kind: "article"},
   {slug: "2607.04240",group: "hn",title: "Biological Motifs for Agentic Control",authors: "Banu",year: "2026",arxiv: "2607.04240",url: "https://arxiv.org/abs/2607.04240",pdf: "https://arxiv.org/pdf/2607.04240",note: "",kind: "article"},
   {slug: "2603.28906",group: "hn",title: "Towards a Category-theoretic Comparative Framework for AGI (ArchAgents)",authors: "de los Riscos, Corbacho & Arbib",year: "2026",arxiv: "2603.28906",url: "https://arxiv.org/abs/2603.28906",pdf: "https://arxiv.org/pdf/2603.28906",note: "Working paper",kind: "article"},
@@ -55,6 +59,7 @@ export const LIBRARY_GROUPS: Record<LibraryGroup, string> = {
   start: 'Start here',
   cd: 'Co-design',
   rs: 'Resource theory',
+  pr: 'Probability & effects',
   hn: 'Agents and learning',
   po: 'Poly, operads & wiring',
   lp: 'Feedback, sheaves & fixed points',

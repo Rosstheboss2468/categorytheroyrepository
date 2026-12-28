@@ -4,12 +4,12 @@ import Status from '../../components/Status.astro';
 import { GLOSSARY, LEVELS } from '../../data/glossary';
 import { TIER_LABEL } from '../../data/types';
 ---
-<Base title="Learn" description="A glossary of 51 category theory terms for agent design, each with its own lesson: a diagram, an intuition, the formal definition and a self-test.">
+<Base title="Learn" description="A glossary of 59 category theory terms for agent design, each with its own lesson: a diagram, an intuition, the formal definition and a self-test.">
   <section class="band">
     <div class="in">
       <p class="eyebrow">Learn</p>
       <h1>Glossary and classroom</h1>
-      <p class="lede">{GLOSSARY.length} terms in nine levels. Each term opens its own lesson with a diagram, an intuition and a self-test. The “In agent design” column is a reading of the maths, and carries its own status label.</p>
+      <p class="lede">{GLOSSARY.length} terms in ten levels. Each term opens its own lesson with a diagram, an intuition and a self-test. The “In agent design” column is a reading of the maths, and carries its own status label.</p>
       <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px"><a class="btn primary" href={`/learn/${GLOSSARY[0].slug}`}>Start the classroom</a><span id="progress" class="mute" style="align-self:center" aria-live="polite"></span></p>
 
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:28px 0 16px">

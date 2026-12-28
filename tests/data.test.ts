@@ -19,14 +19,14 @@ describe('counts never drop', () => {
   });
   it('directions', () => expect(DIRECTIONS).toHaveLength(7));
   it('glossary, lessons, diagrams', () => {
-    expect(GLOSSARY).toHaveLength(51);
-    expect(LESSONS).toHaveLength(51);
-    expect(DIAGRAM_KEYS).toHaveLength(51);
+    expect(GLOSSARY).toHaveLength(59);
+    expect(LESSONS).toHaveLength(59);
+    expect(DIAGRAM_KEYS).toHaveLength(59);
   });
-  it('library: 36 arXiv + 11 other', () => {
-    expect(LIBRARY).toHaveLength(47);
-    expect(LIBRARY.filter((l) => l.arxiv)).toHaveLength(36);
-    expect(LIBRARY.filter((l) => !l.arxiv)).toHaveLength(11);
+  it('library: 39 arXiv + 12 other', () => {
+    expect(LIBRARY).toHaveLength(51);
+    expect(LIBRARY.filter((l) => l.arxiv)).toHaveLength(39);
+    expect(LIBRARY.filter((l) => !l.arxiv)).toHaveLength(12);
   });
 });
 

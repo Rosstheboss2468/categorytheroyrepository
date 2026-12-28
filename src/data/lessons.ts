@@ -1,7 +1,7 @@
 import { slugify } from './glossary';
 import type { Lesson } from './types';
 
-/** Intuition, self-test question and answer for each glossary term (51). */
+/** Intuition, self-test question and answer for each glossary term (59). */
 const RAW: [term: string, intuition: string, question: string, answer: string][] = [
   ["Preorder / poset","A ladder where some rungs can't be compared: \"search\" and \"summarise\" both sit above \"nothing\" and below \"both\", but neither beats the other.","Is search ≤ summarise here?","No, and not the reverse either. They are incomparable, which is what makes this a partial order rather than one straight line."],
   ["Monotone map","A dial that never goes backwards: turn the budget up and quality stays the same or rises, never drops.","If €5 gives \"mid\" and €20 gives \"low\", is f monotone?","No: €5 ≤ €20 but mid > low. That is the failure LLMs show when more context makes answers worse."],
@@ -54,6 +54,14 @@ const RAW: [term: string, intuition: string, question: string, answer: string][]
   ["Bottleneck fixed point","A chain is as strong as its weakest link: the slowest-growing loop caps the whole system.","Research loop k = 1.2, but compute fixed. Foom?","No: the composed system plateaus at the compute cap. This is my claim, by analogy with composing loops in co-design; I have no theorem for it."],
   ["Löbian obstacle","\"Trust me, everything I prove is true\" is exactly the sentence a consistent system can't prove about itself.","Why does ArchAgents not hit it?","Its certificates rely on proofs outside the agent (Remark 5.1); a self-improver that certifies its successor brings the proof inside."],
   ["Censi loop as a trace","Bend the output wire back into the input and ask: is there any value on the loop that makes it all work?","What does Kleene add to the trace?","The trace only says yes or no; Kleene's ascent finds the least u, i.e. the cheapest consistent design."],
+  ["Distribution monad","A bag of possible answers with weights that add up to 1.","What does multiplication do to a coin that picks between two weighted dice?","It flattens the two stages into one distribution over faces, weighting each die by the coin."],
+  ["Markov kernel","A table: one row per input, and every row adds up to 1.","An answer is right 80% of the time. A checker passes right answers 95% of the time and wrong ones 20%. How often does it pass?","0.8 × 0.95 + 0.2 × 0.2 = 0.80. Composition sums over the middle step."],
+  ["Copy-discard category","Wires you can split or cut, as long as the wire carries information.","Which of these can you copy: a prompt, or €5 of budget?","The prompt. Spending the same €5 twice is not allowed, so budget needs a resource theory instead."],
+  ["Markov category","If nobody looks at the output, the step makes no difference.","Does a step that can crash satisfy this law?","No. Discarding its output does not hide the crash, so f ⨾ discard ≠ discard."],
+  ["Deterministic morphism","Photocopying one answer is not the same as asking twice.","A model says yes 70% of the time. How often do two copies of one answer agree, and how often do two separate calls agree, if they are independent?","Copies: always. Separate calls: 0.7² + 0.3² = 0.58. So the model is not deterministic."],
+  ["Conditional independence","Once you know the common cause, learning one tells you nothing more about the other.","Two reviewers each miss 10% of errors. How often do both miss?","1% if they are independent. With no evidence about correlation, anything from 0% to 10%."],
+  ["Bayesian inversion","Run the arrow backwards: from what you saw to what probably caused it.","Answers are right 80% of the time. A checker passes right ones 95% of the time and wrong ones 20%. It passed. How likely is the answer right?","0.76 / (0.76 + 0.04) = 95%."],
+  ["Partial Markov category","Probabilities that are allowed to add up to less than 1. The gap is failure.","A step succeeds 90% of the time, then a second succeeds 80% of the time whatever it receives. What is the missing mass?","1 − 0.9 × 0.8 = 0.28."],
 ];
 
 export const LESSONS: Lesson[] = RAW.map(([term, intuition, question, answer]) => ({ slug: slugify(term), intuition, question, answer }));

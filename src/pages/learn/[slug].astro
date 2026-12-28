@@ -49,7 +49,7 @@ const next = GLOSSARY[i + 1];
 
       <nav aria-label="Lessons" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:24px;align-items:center">
         {prev ? <a class="btn" href={`/learn/${prev.slug}`} rel="prev">← {prev.term}</a> : <span />}
-        <button class="btn" type="button" id="learned" data-slug={t.slug} aria-pressed="false">Mark as learned</button>
+        <button class="btn" type="button" id="learned" data-slug={t.slug} data-total={GLOSSARY.length} aria-pressed="false">Mark as learned</button>
         {next ? <a class="btn" href={`/learn/${next.slug}`} rel="next">{next.term} →</a> : <a class="btn" href="/learn">Back to the glossary</a>}
       </nav>
       <p id="prog" class="mute" style="text-align:center;font-size:.9rem" aria-live="polite"></p>
@@ -58,8 +58,8 @@ const next = GLOSSARY[i + 1];
   <script>
     import { SV, kleeneDiagram } from '../../data/diagrams';
     const KEY = 'ct-classroom';
-    const total = 51;
     const btn = document.getElementById('learned') as HTMLButtonElement;
+    const total = Number(btn.dataset.total);
     const prog = document.getElementById('prog')!;
     const load = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
     const render = () => {
