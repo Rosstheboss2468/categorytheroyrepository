@@ -23,9 +23,9 @@ describe('counts never drop', () => {
     expect(LESSONS).toHaveLength(59);
     expect(DIAGRAM_KEYS).toHaveLength(59);
   });
-  it('library: 39 arXiv + 12 other', () => {
-    expect(LIBRARY).toHaveLength(51);
-    expect(LIBRARY.filter((l) => l.arxiv)).toHaveLength(39);
+  it('library: 40 arXiv + 12 other', () => {
+    expect(LIBRARY).toHaveLength(52);
+    expect(LIBRARY.filter((l) => l.arxiv)).toHaveLength(40);
     expect(LIBRARY.filter((l) => !l.arxiv)).toHaveLength(12);
   });
 });

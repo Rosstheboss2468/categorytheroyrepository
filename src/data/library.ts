@@ -1,11 +1,12 @@
 import type { LibraryEntry, LibraryGroup } from './types';
 
-/** 39 arXiv sources and 12 other links. Links only: no third-party PDF is hosted. */
+/** 40 arXiv sources and 12 other links. Links only: no third-party PDF is hosted. */
 export const LIBRARY: LibraryEntry[] = [
   {slug: "1803.05316",group: "start",start: true,title: "Seven Sketches in Compositionality",authors: "Fong & Spivak",year: "2018",arxiv: "1803.05316",url: "https://arxiv.org/abs/1803.05316",pdf: "https://arxiv.org/pdf/1803.05316",note: "",kind: "book"},
   {slug: "1512.08055",group: "start",start: true,title: "A Mathematical Theory of Co-Design",authors: "Censi",year: "2015",arxiv: "1512.08055",url: "https://arxiv.org/abs/1512.08055",pdf: "https://arxiv.org/pdf/1512.08055",note: "",kind: "article"},
   {slug: "1609.03103",group: "start",start: true,title: "Uncertainty in Monotone Co-Design Problems",authors: "Censi",year: "2016",arxiv: "1609.03103",url: "https://arxiv.org/abs/1609.03103",pdf: "https://arxiv.org/pdf/1609.03103",note: "",kind: "article"},
   {slug: "2603.14047",group: "start",start: true,title: "Distributional Uncertainty and Adaptive Decision-Making in System Co-design",authors: "Huang & Zardini",year: "2026",arxiv: "2603.14047",url: "https://arxiv.org/abs/2603.14047",pdf: "https://arxiv.org/pdf/2603.14047",note: "",kind: "article"},
+  {slug: "1602.01764",group: "cd",title: "A double oracle approach for minmax regret optimization problems with interval data",authors: "Gilbert & Spanjaard",year: "2016",arxiv: "1602.01764",url: "https://arxiv.org/abs/1602.01764",pdf: "https://arxiv.org/pdf/1602.01764",note: "Robust optimisation; worst-case regret under interval uncertainty",kind: "article"},
   {slug: "2011.10758",group: "cd",title: "Co-Design of Autonomous Systems: From Hardware Selection to Control Synthesis",authors: "Zardini, Censi & Frazzoli",year: "2020",arxiv: "2011.10758",url: "https://arxiv.org/abs/2011.10758",pdf: "https://arxiv.org/pdf/2011.10758",note: "",kind: "thesis"},
   {slug: "2603.29083",group: "cd",title: "Scalable Co-Design via Linear Design Problems",authors: "Cai, Huang, Alharbi & Zardini",year: "2026",arxiv: "2603.29083",url: "https://arxiv.org/abs/2603.29083",pdf: "https://arxiv.org/pdf/2603.29083",note: "",kind: "article"},
   {slug: "2607.18415",group: "cd",title: "codesign-mcdp: A Python Library for Monotone Co-Design Problems",authors: "Briat",year: "2026",arxiv: "2607.18415",url: "https://arxiv.org/abs/2607.18415",pdf: "https://arxiv.org/pdf/2607.18415",note: "Reference manual for the solver",kind: "article"},

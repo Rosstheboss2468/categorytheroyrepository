@@ -115,9 +115,9 @@ test.describe('search', () => {
   });
   test('library search, filters and BibTeX', async ({ page, context }, info) => {
     await page.goto('/library');
-    await expect(page.locator('.li')).toHaveCount(51);
+    await expect(page.locator('.li')).toHaveCount(52);
     await page.getByPlaceholder(/Search title/).fill('Censi');
-    await expect(page.getByText(/of 51 sources/)).toBeVisible();
+    await expect(page.getByText(/of 52 sources/)).toBeVisible();
     expect(await page.locator('.li').count()).toBeLessThan(10);
     await page.getByPlaceholder(/Search title/).fill('');
     await page.getByRole('group', { name: 'Filter by topic' }).getByRole('button', { name: 'Start here' }).click();
